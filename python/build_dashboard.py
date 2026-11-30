@@ -315,10 +315,10 @@ def analysis_payload(r):
                          change=lo["value"] - lo["prev"],
                          deliveries_prev=lo["deliv_prev"], deliveries=lo["deliv"]),
         late_orders_by_state=top,
-        orders=dict(name="주문 수", value=m["orders"]["value"], prev=m["orders"]["prev"],
+        orders=dict(name="주문 수", unit="건", value=m["orders"]["value"], prev=m["orders"]["prev"],
                     change=m["orders"]["value"] - m["orders"]["prev"],
                     change_pct=round((m["orders"]["value"] / m["orders"]["prev"] - 1) * 100, 1)),
-        sales=dict(name="거래액 (만 헤알)", value=round(m["gmv"]["value"] / 10000, 1),
+        sales=dict(name="거래액", unit="만 헤알", value=round(m["gmv"]["value"] / 10000, 1),
                    prev=round(m["gmv"]["prev"] / 10000, 1),
                    change=round((m["gmv"]["value"] - m["gmv"]["prev"]) / 10000, 1),
                    change_pct=round((m["gmv"]["value"] / m["gmv"]["prev"] - 1) * 100, 1)),
@@ -343,20 +343,26 @@ def rule_comment(r):
     lt, lw, rp = m["late"], m["low_review"], m["repurchase"]
     if "late" in warn:
         where = (f" 늦게 도착한 주문이 많은 주 중 지연 비율이 크게 오른 곳은 {'·'.join(up.index[:3])}"
-                 if len(up) else "")
-        details.append(f"예상일 초과 도착 비율 {lt['value'] * 100:.1f}%로 전월보다 {pp(lt)}.{where}")
+                 if len(up) else " 지연 비율이 크게 오른 주는 없음")
+        details.append(f"예상일 초과 도착 비율 {lt['value'] * 100:.1f}%로 전월보다 {pp(lt)} →{where}")
     if "low_review" in warn:
-        together = ", 배송 지연과 함께 나타남" if "late" in warn else ""
+        together = " → 배송 지연과 함께 나타남" if "late" in warn else ""
         details.append(f"1~2점 리뷰 비율 {lw['value'] * 100:.1f}%로 전월보다 {pp(lw)}{together}")
-    if "late" in warn or "low_review" in warn:
-        details.append(f"{rp['cohort']} 배송 고객 첫 구매 고객 재구매율은 {rp['value'] * 100:.2f}%({rp['status']}). "
-                       f"{mon} 배송 고객 재구매율은 다음 달 확정되므로 확인 필요")
+    mon_ko = lambda ym: f"{int(str(ym)[5:])}월"
+    def normal(k, label, digits):
+        x = m[k]
+        word = "올랐지만" if x["value"] >= x["prev"] else "내렸지만"
+        tail = "평소 범위 안" if x["position"] in (None, "범위 안") else f"정상 ({x['position']})"
+        return (f"{label} {x['value'] * 100:.{digits}f}%로 전월보다 "
+                f"{abs(x['value'] - x['prev']) * 100:.{digits}f}%p {word} {tail}")
     if "repurchase" in warn:
-        details.append(f"{rp['cohort']} 배송 고객 첫 구매 고객 재구매율 {rp['value'] * 100:.2f}%로 전월보다 {pp(rp)}, "
+        details.append(f"첫 구매 고객 재구매율({mon_ko(rp['cohort'])} 배송 고객) {rp['value'] * 100:.2f}%로 전월보다 {pp(rp)}, "
                        f"남동부는 {rp['se'] * 100:.2f}%")
+    else:
+        details.append(normal("repurchase", f"첫 구매 고객 재구매율({mon_ko(rp['cohort'])} 배송 고객)", 2))
     if not warn:
-        details.append(f"예상일 초과 도착 비율 {lt['value'] * 100:.1f}%, 1~2점 리뷰 비율 {lw['value'] * 100:.1f}%, "
-                       f"{rp['cohort']} 배송 고객 첫 구매 고객 재구매율 {rp['value'] * 100:.2f}%")
+        details.insert(0, normal("late", "예상일 초과 도착 비율", 2))
+        details.insert(1, normal("low_review", "1~2점 리뷰 비율", 2))
         if len(st):
             details.append(f"늦게 도착한 주문이 가장 많은 주는 {st.index[0]} ({int(st.iloc[0]['late_n']):,}건)")
     return headline, details

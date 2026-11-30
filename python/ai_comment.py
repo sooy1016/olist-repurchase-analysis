@@ -59,17 +59,20 @@ def build_prompt(payload):
 
 [작성 규칙]
 1. headline: 이번 달 상태를 개조식 한 줄(60자 이내)로 쓴다. 숫자 없이 무엇이 어떤 상태인지만 쓴다. status가 '주의'인 지표가 있으면 반드시 '주의'라는 단어로 시작하고, 없으면 '주의'라는 단어를 쓰지 않고 '주요 지표 모두 평소 범위 안에서 정상 유지됨'으로 쓴다.
-2. details: 개조식 2~4개. 각 항목은 '핵심 숫자 → 의미' 순서로 쓴다.
-   - 핵심 숫자: 지표의 이번 달 값과 전월 대비 변화 정도만 짧게 쓴다. 평소 범위 경계값, 리뷰 건수처럼 지표 카드에 있는 세부 값은 나열하지 않는다.
-   - 의미: 어디서 변했나(late_orders_by_state에서 지연 비율이 크게 오른 주, 내려간 주), 무엇과 함께 나타났나(과거 분석에서 확인된 관련성),
-     다음에 무엇을 확인할지 중 하나 이상을 쓴다.
-   - 순서는 status가 '주의'인 지표부터. 평소 범위 안의 작은 변화에는 의미를 부여하지 않는다.
-   - status가 '주의'인 지표가 없으면 지표끼리 관련성을 말하지 않고, 주요 값과 지연이 많은 주만 정리한다.
+2. details: 개조식 2~4개. status가 '주의'인 지표부터 쓴다. 항목 끝에 마침표를 찍지 않는다.
+   - '주의'인 지표: '핵심 숫자 → 의미' 형식. 핵심 숫자는 이번 달 값과 전월 대비 변화만 짧게 쓰고,
+     의미는 어디서 변했나(late_orders_by_state에서 지연 비율이 크게 오른 주) 또는 무엇과 함께 나타났나(과거 분석에서 확인된 관련성)를 쓴다.
+     예: 예상일 초과 도착 비율 17.07%로 전월보다 3.91%p 오름 → RJ·MG·BA에서 지연 비율이 크게 오름
+   - '정상'인 지표: 값과 전월 대비 변화, 평소 범위 안이라는 것까지만 쓴다. '하락 추세', '관련성 확인 필요'처럼 해석을 붙이거나 다른 지표와 엮지 않는다.
+     예: 첫 구매 고객 재구매율(2월 배송 고객) 0.39%로 전월보다 0.05%p 내렸지만 평소 범위 안
+     position이 '범위보다 낮음'이거나 '범위보다 높음'인 정상 지표는 '평소 범위 안' 대신 '정상 (범위보다 낮음)'처럼 쓴다.
+   - '다음 달 확정', '확인 가능'처럼 지표 계산 방식을 설명하는 문장은 쓰지 않는다.
+   - 평소 범위 경계값, 리뷰 건수처럼 지표 카드에 있는 세부 값은 나열하지 않는다.
 3. 숫자는 JSON에 있는 값만 그대로 쓴다. 차이·증감도 직접 계산하지 말고 JSON의 change, change_pp, change_pct 값을 쓴다. 반올림을 바꾸지 않는다. 퍼센트는 % 또는 %p를 붙인다.
 4. 원인을 단정하지 않는다. '때문', '원인', '탓', '인해' 같은 표현 대신 '관련', '함께 나타남'을 쓴다.
 5. 문장은 '~임', '~함', '~필요' 같은 개조식으로 끝낸다. 담당 부서나 담당자는 지정하지 않는다.
-6. '첫 구매 고객 재구매율'을 말할 때는 '2017년 12월 배송 고객 기준'처럼 repurchase_detail.cohort 달을 함께 쓴다. 기준월의 재구매율처럼 쓰지 않는다.
-7. 지표는 JSON의 name에 적힌 한국어 이름 그대로 부른다 (예: 거래액, 남동부 첫 구매 고객 재구매율). GMV, AOV처럼 한눈에 이해하기 어려운 약어는 쓰지 않는다.
+6. '첫 구매 고객 재구매율'을 말할 때는 '첫 구매 고객 재구매율(12월 배송 고객)'처럼 repurchase_detail.cohort 달을 괄호로 짧게 밝힌다. 기준월의 재구매율처럼 쓰지 않는다.
+7. 지표는 JSON의 name에 적힌 한국어 이름 그대로 부르고, 숫자 뒤에는 단위(%, %p, 건, 명, 만 헤알)를 붙인다 (예: 거래액 98.1만 헤알, 주문 수 7,211건). GMV, AOV처럼 한눈에 이해하기 어려운 약어는 쓰지 않는다.
 8. 건수 증감은 '120건 증가', '15건 감소'처럼 쓴다. '+120건'처럼 부호를 붙이지 않는다.
 
 [출력 형식]
@@ -123,11 +126,27 @@ def allowed_numbers(payload):
     return allowed
 
 
+UNITS = ("%p", "%", "건", "명", "만 헤알", "만헤알", "년", "월", "일", "개월", "점", "개", "주", "회", "배")
+
+
+def _number_without_unit(text):
+    """날짜·범위(1~2점)·주 이름이 아닌데 단위 없이 쓴 숫자 (예: '재구매율 0.57(', '주문 수 4331(')"""
+    for mt in re.finditer(r"\d[\d,]*(?:\.\d+)?", text):
+        before, after = text[:mt.start()], text[mt.end():]
+        if before.endswith(("-", ".", "/", "~")) or after.startswith(("-", "~", ".", "/")):
+            continue                                       # 2018-03, 2017.12, 1~2점 같은 날짜·범위
+        if after.lstrip().startswith(UNITS):
+            continue
+        return mt.group()
+    return None
+
+
 def mentions_month(text, ym):
-    """'2017-12'를 2017년 12월, 2017.12, 2017-12, 17년 12월 등 어떤 형태로든 언급했는지"""
+    """'2017-12'를 2017년 12월, 2017.12, 2017-12, 12월 배송 고객 등 어떤 형태로든 언급했는지"""
     y, m = ym.split("-")
     m1 = str(int(m))
-    pats = [rf"{y}\s*년\s*0?{m1}\s*월", rf"{y}[.\-/]\s*0?{m1}(?!\d)", rf"{y[2:]}\s*년\s*0?{m1}\s*월"]
+    pats = [rf"{y}\s*년\s*0?{m1}\s*월", rf"{y}[.\-/]\s*0?{m1}(?!\d)", rf"{y[2:]}\s*년\s*0?{m1}\s*월",
+            rf"(?<!\d)0?{m1}\s*월\s*배송\s*고객"]
     return any(re.search(p, text) for p in pats)
 
 
@@ -151,6 +170,10 @@ def validate(result, payload):
 
     if "첫 구매 고객 재구매율" in text and not mentions_month(text, payload["repurchase_detail"]["cohort"]):
         return False, f"재구매율의 배송 완료월({payload['repurchase_detail']['cohort']})을 밝히지 않음"
+
+    missing = _number_without_unit(text)
+    if missing:
+        return False, f"숫자 뒤에 단위가 없음: '{missing}' (%, %p, 건, 명, 만 헤알 중 하나를 붙여야 함)"
 
     if re.search(r"[+\-−]\s?\d[\d,]*\s*건", text):
         return False, "건수 증감에 부호 사용 ('120건 증가'처럼 써야 함)"
@@ -189,7 +212,7 @@ def generate(payload):
         ok, reason = validate(result, payload)
         if ok:
             print(f"[AI 해석] 검증 통과 ({i}회차, {model})")
-            return (result["headline"].strip(), [str(d).strip() for d in result["details"]],
+            return (result["headline"].strip().rstrip("."), [str(d).strip().rstrip(".") for d in result["details"]],
                     f"AI 요약 · 수치 검증 완료 ({model})")
         print(f"[AI 해석] 검증 실패 ({i}회차, {model}): {reason}")
         print(json.dumps(result, ensure_ascii=False))
