@@ -331,7 +331,7 @@ def rule_comment(r):
         headline = "주의: " + ", ".join(NAMES[k] for k in warn) + " 평소 범위 " + \
             ("초과" if all(m[k]["position"] == "범위보다 높음" for k in warn) else "이탈")
     else:
-        headline = "주요 지표 모두 평소 범위 안"
+        headline = "주요 지표 모두 평소 범위 안에서 정상 유지됨"
 
     details = []
     st = r["states"]

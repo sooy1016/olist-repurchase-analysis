@@ -384,8 +384,8 @@ const pair = (id, x, cur, prev, curName, prevName, digits, curN, prevN, nUnit) =
     }).join('<br>');
   } },
   series:[
-    { name:curName, type:'bar', data:cur, barMaxWidth:28, barGap:'12%', itemStyle:{ color:C.navy },
-      label:{ show:true, position:'top', color:C.ink, fontSize:11.5, fontWeight:600, formatter:p => p.value==null ? '' : p.value.toFixed(digits)+'%' } },
+    { name:curName, type:'bar', data:cur, barMaxWidth:28, barGap:'25%', itemStyle:{ color:C.navy },
+      label:{ show:true, position:'top', distance:4, color:C.ink, fontSize:10, fontWeight:600, formatter:p => p.value==null ? '' : p.value.toFixed(digits)+'%' } },
     { name:prevName, type:'bar', data:prev, barMaxWidth:28, itemStyle:{ color:C.gray } }
   ]
 });
