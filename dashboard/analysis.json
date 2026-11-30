@@ -1,110 +1,110 @@
 {
-  "month": "2018-04",
+  "month": "2018-05",
   "metrics": {
     "repurchase": {
       "name": "첫 구매 고객 재구매율",
-      "value_pct": 0.42,
-      "prev_pct": 0.39,
-      "change_pp": 0.03,
+      "value_pct": 0.59,
+      "prev_pct": 0.41,
+      "change_pp": 0.18,
       "normal_range_pct": [
-        0.11,
-        1.1
+        0.06,
+        1.02
       ],
       "status": "정상",
       "position": "범위 안"
     },
     "late": {
       "name": "예상일 초과 도착 비율",
-      "value_pct": 17.07,
-      "prev_pct": 13.16,
-      "change_pp": 3.91,
+      "value_pct": 5.92,
+      "prev_pct": 17.07,
+      "change_pp": -11.15,
       "normal_range_pct": [
-        0.29,
-        14.7
+        0.0,
+        19.32
       ],
-      "status": "주의",
-      "position": "범위보다 높음"
+      "status": "정상",
+      "position": "범위 안"
     },
     "low_review": {
       "name": "1~2점 리뷰 비율",
-      "value_pct": 20.48,
-      "prev_pct": 17.95,
-      "change_pp": 2.53,
+      "value_pct": 11.88,
+      "prev_pct": 20.48,
+      "change_pp": -8.59,
       "normal_range_pct": [
-        8.04,
-        19.58
+        8.63,
+        22.32
       ],
-      "status": "주의",
-      "position": "범위보다 높음"
+      "status": "정상",
+      "position": "범위 안"
     }
   },
   "repurchase_detail": {
-    "cohort": "2018-03",
-    "customers": 6497,
-    "southeast_pct": 0.5,
-    "southeast_prev_pct": 0.38
+    "cohort": "2018-04",
+    "customers": 7594,
+    "southeast_pct": 0.63,
+    "southeast_prev_pct": 0.49
   },
-  "late_change_total_pp": 3.91,
+  "late_change_total_pp": -11.15,
   "late_change_by_state": [
     {
       "state": "RJ",
       "region": "남동부",
-      "orders": 1062,
-      "rate": 32.4,
-      "rate_prev": 30.1,
-      "contribution_pp": 1.1
+      "orders": 991,
+      "rate": 11.3,
+      "rate_prev": 32.4,
+      "contribution_pp": -2.81
+    },
+    {
+      "state": "SP",
+      "region": "남동부",
+      "orders": 3004,
+      "rate": 2.2,
+      "rate_prev": 7.0,
+      "contribution_pp": -2.01
     },
     {
       "state": "MG",
       "region": "남동부",
-      "orders": 958,
-      "rate": 17.4,
-      "rate_prev": 11.0,
-      "contribution_pp": 0.9
+      "orders": 758,
+      "rate": 2.2,
+      "rate_prev": 17.4,
+      "contribution_pp": -1.89
     },
     {
-      "state": "BA",
-      "region": "북동부",
-      "orders": 230,
-      "rate": 34.8,
-      "rate_prev": 14.2,
-      "contribution_pp": 0.56
+      "state": "RS",
+      "region": "남부",
+      "orders": 380,
+      "rate": 5.8,
+      "rate_prev": 17.6,
+      "contribution_pp": -0.76
     },
     {
-      "state": "ES",
-      "region": "남동부",
-      "orders": 151,
-      "rate": 36.4,
-      "rate_prev": 15.2,
-      "contribution_pp": 0.42
-    },
-    {
-      "state": "CE",
-      "region": "북동부",
-      "orders": 112,
-      "rate": 50.0,
-      "rate_prev": 27.8,
-      "contribution_pp": 0.42
+      "state": "SC",
+      "region": "남부",
+      "orders": 241,
+      "rate": 1.7,
+      "rate_prev": 18.2,
+      "contribution_pp": -0.59
     }
   ],
   "orders": {
     "name": "주문 수",
-    "value": 6939,
-    "prev": 7211,
-    "change_pct": -3.8
+    "value": 6873,
+    "prev": 6939,
+    "change_pct": -1.0
   },
   "sales": {
     "name": "거래액 (만 헤알)",
-    "value": 99.4,
-    "prev": 98.1,
-    "change_pct": 1.3
+    "value": 99.3,
+    "prev": 99.4,
+    "change_pct": -0.1
   },
   "comment": {
-    "headline": "주의: 2018년 4월 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 초과함.",
+    "headline": "2018년 5월 주요 배송 및 리뷰 지표 정상 범위 유지",
     "details": [
-      "2018년 4월 예상일 초과 도착 비율(17.07%, +3.91%p)과 1~2점 리뷰 비율(20.48%, +2.53%p)이 평소 범위를 벗어나 주의 상태로 전환됨.",
-      "전체 예상일 초과 도착 비율 상승은 RJ(1.1%p), MG(0.9%p), BA(0.56%p), ES(0.42%p), CE(0.42%p) 주 순으로 높은 기여를 보임.",
-      "과거 관측 데이터 기준 배송 지연은 1~2점 리뷰 비율 상승 및 재구매율 감소와 관련이 있었으며, 2018년 3월 배송 고객 기준 첫 구매 고객 재구매율은 0.42%로 정상 범위를 유지 중이나 향후 영향 모니터링이 필요함."
+      "예상일 초과 도착 비율(5.92%, 전월 대비 -11.15%p)과 1~2점 리뷰 비율(11.88%, 전월 대비 -8.59%p)이 감소하며 정상 범위 내에서 개선됨.",
+      "예상일 초과 도착 비율의 감소는 RJ(-2.81%p), SP(-2.01%p), MG(-1.89%p) 등 남동부 지역 주를 중심으로 크게 나타남.",
+      "2018년 4월 배송 고객 기준 첫 구매 고객 재구매율은 0.59%로 전월 대비 0.18%p 상승하였으며, 배송·리뷰 지표 개선과 함께 나타남."
     ],
     "source": "AI 요약 · 수치 검증 완료 (gemini-3.5-flash)"
   }
