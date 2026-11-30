@@ -48,6 +48,16 @@ def _kpi(label, sub, value, unit, status, delta, note):
 </div>"""
 
 
+def _cohort_note(r):
+    """전월 배송 고객이 아직 확정되지 않아 지난달과 같은 고객 값이 다시 나오는 달 (2월)"""
+    mon, cohort = r["month"], pd.Period(r["metrics"]["repurchase"]["cohort"], "M")
+    if cohort >= mon - 1:
+        return ""
+    last = mon - 1
+    return (f"<br>{mon.month}월은 {mon.days_in_month}일까지라 {last.month}월 배송 고객은 "
+            f"다음 달에 확정")
+
+
 def _kpis(r):
     m, mon = r["metrics"], r["month"]
     rp, lt, lw = m["repurchase"], m["late"], m["low_review"]
@@ -56,7 +66,7 @@ def _kpis(r):
     return "".join([
         _kpi("첫 구매 고객 재구매율", f"{rp['cohort']} 배송 고객", f"{rp['value'] * 100:.2f}", "%",
              rp["status"], _delta(rp["value"], rp["prev"], "pp"),
-             f"{rp['n']:,}명 · 남동부 {rp['se'] * 100:.2f}%<br>{_range(rp, 2)}"),
+             f"{rp['n']:,}명 · 남동부 {rp['se'] * 100:.2f}%<br>{_range(rp, 2)}{_cohort_note(r)}"),
         _kpi("예상일 초과 도착 비율", f"{mon} 배송 완료", f"{lt['value'] * 100:.1f}", "%",
              lt["status"], _delta(lt["value"], lt["prev"], "pp"),
              f"배송 완료 {lt['n']:,}건<br>{_range(lt, 1)}"),

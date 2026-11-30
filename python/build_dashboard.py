@@ -332,8 +332,9 @@ def rule_comment(r):
     pp = lambda x: f"{abs(x['value'] - x['prev']) * 100:.2f}%p {'오름' if x['value'] >= x['prev'] else '내림'}"
 
     if warn:
-        headline = "주의: " + ", ".join(NAMES[k] for k in warn) + " 평소 범위 " + \
-            ("초과" if all(m[k]["position"] == "범위보다 높음" for k in warn) else "이탈")
+        names = [NAMES[k] for k in warn]
+        joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + "과 " + names[-1]
+        headline = f"주의: {joined}이 평소 범위를 벗어남"
     else:
         headline = "주요 지표 모두 평소 범위 안에서 정상 유지됨"
 

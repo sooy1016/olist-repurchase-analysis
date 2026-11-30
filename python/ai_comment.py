@@ -58,7 +58,7 @@ def build_prompt(payload):
 {json.dumps(payload, ensure_ascii=False, indent=2)}
 
 [작성 규칙]
-1. headline: 이번 달 상태를 개조식 한 줄(60자 이내)로 쓴다. 숫자 없이 무엇이 어떤 상태인지만 쓴다. status가 '주의'인 지표가 있으면 반드시 '주의'라는 단어로 시작하고, 없으면 '주의'라는 단어를 쓰지 않고 '주요 지표 모두 평소 범위 안에서 정상 유지됨'으로 쓴다.
+1. headline: 이번 달 상태를 개조식 한 줄(60자 이내)로 쓴다. 숫자 없이 무엇이 어떤 상태인지만 쓴다. status가 '주의'인 지표가 있으면 '주의: 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 벗어남'처럼 '주의:'로 시작하고 그 뒤에는 '주의'를 다시 쓰지 않으며, 없으면 '주의'라는 단어를 쓰지 않고 '주요 지표 모두 평소 범위 안에서 정상 유지됨'으로 쓴다.
 2. details: 개조식 2~4개. status가 '주의'인 지표부터 쓴다. 항목 끝에 마침표를 찍지 않는다.
    - '주의'인 지표: '핵심 숫자 → 의미' 형식. 핵심 숫자는 이번 달 값과 전월 대비 변화만 짧게 쓰고,
      의미는 어디서 변했나(late_orders_by_state에서 지연 비율이 크게 오른 주) 또는 무엇과 함께 나타났나(과거 분석에서 확인된 관련성)를 쓴다.
@@ -70,8 +70,8 @@ def build_prompt(payload):
    - 평소 범위 경계값, 리뷰 건수처럼 지표 카드에 있는 세부 값은 나열하지 않는다.
 3. 숫자는 JSON에 있는 값만 그대로 쓴다. 차이·증감도 직접 계산하지 말고 JSON의 change, change_pp, change_pct 값을 쓴다. 반올림을 바꾸지 않는다. 퍼센트는 % 또는 %p를 붙인다.
 4. 원인을 단정하지 않는다. '때문', '원인', '탓', '인해' 같은 표현 대신 '관련', '함께 나타남'을 쓴다.
-5. 문장은 '~임', '~함', '~필요' 같은 개조식으로 끝낸다. 담당 부서나 담당자는 지정하지 않는다.
-6. '첫 구매 고객 재구매율'을 말할 때는 '첫 구매 고객 재구매율(12월 배송 고객)'처럼 repurchase_detail.cohort 달을 괄호로 짧게 밝힌다. 기준월의 재구매율처럼 쓰지 않는다.
+5. 문장은 '~오름', '~내림', '~평소 범위 안', '~나타남', '~필요' 같은 개조식으로 끝내고, 끝에 '~임'을 붙이지 않는다. 담당 부서나 담당자는 지정하지 않는다.
+6. '첫 구매 고객 재구매율'을 말할 때는 '첫 구매 고객 재구매율(12월 배송 고객)'처럼 repurchase_detail.cohort 달을 'N월 배송 고객' 형태로 괄호 안에 밝힌다. '2017-12 배송 고객'처럼 연도를 붙이지 않는다. 기준월의 재구매율처럼 쓰지 않는다.
 7. 지표는 JSON의 name에 적힌 한국어 이름 그대로 부르고, 숫자 뒤에는 단위(%, %p, 건, 명, 만 헤알)를 붙인다 (예: 거래액 98.1만 헤알, 주문 수 7,211건). GMV, AOV처럼 한눈에 이해하기 어려운 약어는 쓰지 않는다.
 8. 건수 증감은 '120건 증가', '15건 감소'처럼 쓴다. '+120건'처럼 부호를 붙이지 않는다.
 
@@ -171,6 +171,11 @@ def validate(result, payload):
     if "첫 구매 고객 재구매율" in text and not mentions_month(text, payload["repurchase_detail"]["cohort"]):
         return False, f"재구매율의 배송 완료월({payload['repurchase_detail']['cohort']})을 밝히지 않음"
 
+    if re.search(r"\d{4}\s*(?:[-./]|년)\s*\d{1,2}\s*월?\s*배송\s*고객", text):
+        return False, "배송 고객 달을 연도와 함께 씀 ('12월 배송 고객'처럼 'N월 배송 고객' 형태로 써야 함)"
+    if any(d.rstrip(". ").endswith("임") for d in details):
+        return False, "항목 끝에 '~임'을 붙임 ('평소 범위 안', '오름'처럼 끝내야 함)"
+
     missing = _number_without_unit(text)
     if missing:
         return False, f"숫자 뒤에 단위가 없음: '{missing}' (%, %p, 건, 명, 만 헤알 중 하나를 붙여야 함)"
@@ -181,6 +186,8 @@ def validate(result, payload):
     has_warn = any(m["status"] == "주의" for m in payload["metrics"].values())
     if has_warn != ("주의" in headline):
         return False, "결론 줄의 '주의' 표시가 판정 결과와 다름"
+    if has_warn and (not headline.startswith("주의:") or headline.count("주의") > 1):
+        return False, "결론 줄은 '주의:'로 시작하고 뒤에서 '주의'를 반복하지 않아야 함"
 
     allowed = allowed_numbers(payload)
     data_only = _data_numbers(payload)
