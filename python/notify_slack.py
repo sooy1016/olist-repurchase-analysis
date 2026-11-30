@@ -24,10 +24,10 @@ def build_message(a, url):
     def line(key, digits=2, extra=""):
         x = m[key]
         mark = ":warning: *주의*" if x["status"] == "주의" else "정상"
-        return f"• {x['name']} *{x['value_pct']:.{digits}f}%*{extra} · {mark}"
+        return f"• {x['name']}{extra} *{x['value_pct']:.2f}%* · {mark}"
 
     metrics = "\n".join([
-        line("repurchase", 2, f" ({rp['cohort']} 배송 고객)"),
+        line("repurchase", 2, f"({int(rp['cohort'][5:])}월 배송 고객)"),
         line("late", 1),
         line("low_review", 1),
         f"• 주문 수 *{a['orders']['value']:,}건* (전월 대비 {a['orders']['change_pct']:+.1f}%) · "
