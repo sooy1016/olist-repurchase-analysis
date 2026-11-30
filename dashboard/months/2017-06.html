@@ -23,9 +23,9 @@
   .top h1 { font-size:26px; margin:6px 0 0; letter-spacing:-0.02em; font-weight:700; }
   .top .sub { font-size:13px; opacity:.78; margin-top:6px; }
   .asof { text-align:right; }
-  .asof .m { font-size:30px; font-weight:700; letter-spacing:-0.02em; line-height:1; }
+  .asof .m { font-size:23px; font-weight:700; letter-spacing:-0.02em; line-height:1; }
   .asof .m span { font-size:12px; font-weight:500; opacity:.7; margin-right:10px; letter-spacing:0; }
-  .asof select { font:inherit; font-size:28px; font-weight:700; color:#fff; background:transparent; border:0;
+  .asof select { font:inherit; font-size:23px; font-weight:700; color:#fff; background:transparent; border:0;
                  border-bottom:2px solid rgba(255,255,255,.55); padding:0 26px 2px 0; cursor:pointer; appearance:none;
                  background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);
                  background-position:calc(100% - 12px) 55%, calc(100% - 6px) 55%; background-size:6px 6px; background-repeat:no-repeat; }
@@ -36,7 +36,6 @@
   /* 이번 달 해석 (위: 결론 한 줄, 지표 카드 아래: 상세) */
   .insight { margin:22px 0 20px; padding:18px 24px 18px; background:var(--tint); }
   .lbl { font-size:12.5px; font-weight:700; color:var(--navy); display:flex; align-items:center; gap:8px; }
-  .aitag { font-size:11px; font-weight:500; color:var(--ink3); }
   .insight .txt { font-size:19px; font-weight:700; line-height:1.5; letter-spacing:-0.01em; margin-top:6px; }
   .explain { margin-top:18px; padding:16px 24px 8px; background:var(--tint); }
   .explain .detail { margin:4px 0 0; }
@@ -99,6 +98,7 @@
   .defs dd { margin:0; }
   .tsum { font-size:13.5px; margin:12px 0 4px; }
   .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
+  .note { font-size:11.5px; color:var(--ink3); margin:8px 0 0; line-height:1.6; }
   .cap { font-size:12px; color:var(--ink3); margin:8px 0 0; }
   .nostates { font-size:13.5px; color:var(--ink2); margin:14px 0 0; padding:14px 16px; background:var(--tint); }
   .bottom { background:var(--navy); color:#fff; margin-top:12px; }
@@ -122,7 +122,7 @@
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="2018-03.html">2018-03</option><option value="2018-02.html">2018-02</option><option value="2018-01.html">2018-01</option><option value="2017-12.html">2017-12</option><option value="2017-11.html">2017-11</option><option value="2017-10.html">2017-10</option><option value="2017-09.html">2017-09</option><option value="2017-08.html">2017-08</option><option value="2017-07.html">2017-07</option><option value="2017-06.html" selected>2017-06</option></select></div>
-    <div class="d">데이터 기준일 2017-06-30 · 자동 생성 2026-11-30 06:34</div>
+    <div class="d">데이터 기준일 2017-06-30 · 자동 생성 2026-11-30 07:01</div>
   </div>
 </div></div>
 
@@ -138,8 +138,8 @@
 </dl>
 
 <section class="insight">
-  <div class="lbl">이번 달 해석 <span class="aitag">AI 작성</span></div>
-  <div class="txt">전 지표 정상 범위 유지 및 예상일 초과 도착 비율과 1~2점 리뷰 비율 개선됨.</div>
+  <div class="lbl">이번 달 해석</div>
+  <div class="txt">첫 구매 고객 재구매율, 예상일 초과 도착 비율, 1~2점 리뷰 비율 모두 정상 범위임.</div>
 </section>
 
 <section class="kpis">
@@ -173,52 +173,55 @@
 </div></section>
 
 <section class="explain">
-  <div class="lbl">해석 상세 <span class="aitag">AI 작성</span></div>
-  <ul class="detail"><li>주문 수 12.3% 감소 및 거래액 (만 헤알) 14.5% 감소를 보였으나, 예상일 초과 도착 비율 2.89%(2.02%p 감소)와 1~2점 리뷰 비율 10.3%(1.52%p 감소) 모두 정상 범위 안에서 감소함.</li><li>예상일 초과 도착 주문 수 91건 감소(93건)가 나타났으며, 2017년 5월 배송 고객 기준 첫 구매 고객 재구매율 대상의 남동부 비율은 0.78%(전월 0.75%)임.</li><li>2017년 5월 배송 고객 기준 첫 구매 고객 재구매율은 0.77%로 전월 대비 0.22%p 상승했으며, 예상일 초과 도착 비율 및 1~2점 리뷰 비율 감소와 함께 나타남.</li></ul>
+  <div class="lbl">해석 상세</div>
+  <ul class="detail"><li>2017년 05월 배송 고객 기준 첫 구매 고객 재구매율 0.77%(전월 대비 0.22%p 상승), 남동부 첫 구매 고객 재구매율 0.78%(전월 0.75%) 기록함.</li><li>예상일 초과 도착 비율 2.89%(전월 대비 -2.02%p), 1~2점 리뷰 비율 10.3%(전월 대비 -1.52%p)로 정상 범위 유지함.</li><li>지연이 많은 주 중 SP 지연 비율 3.6%(전월 5.5%), RJ 3.6%(전월 4.4%), BA 3.7%(전월 8.5%) 등 지연 비율 감소를 보임.</li><li>주문 수 3245(전월 대비 -12.3%), 거래액 (만 헤알) 43.0(전월 대비 -14.5%) 기록함.</li></ul>
 </section>
 
 <section class="block" style="margin-top:36px">
   <h3>첫 구매 고객 재구매율 추이</h3>
-  <div class="desc">배송 완료월별 · 배송 후 30일 이내 재구매 · 음영은 전국 기준 평소 범위</div>
   <div id="c-rep" class="chart tall"></div>
+  <p class="note">기준: 배송 완료월 · 배송 후 30일 이내 재구매 · 평소 범위는 전국 기준</p>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>주별 현황</span></div><div class="q">배송 완료월 기준 · 전월 → 이번 달 · 배송 완료 50건 이상인 주만 표시</div><div class="line"></div></div>
-  <div class="block"><h3>늦게 도착한 주문이 많은 주 상위 5개</h3><div class="tsum">전국 예상일 초과 도착 비율 <b>4.9% → 2.9%</b> · 늦게 도착한 주문 <b>184건 → 93건</b> · 배송 완료 주문 3,751건 → 3,223건</div><table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료 주문</th><th class='num'>늦게 도착한 주문</th>
-<th class='num'>예상일 초과 도착 비율</th></tr></thead><tbody><tr><td><b>SP</b></td><td>남동부</td><td class='num'>1,454 → 1,270</td><td class='num'>80 → <b>46</b></td><td class='num'>5.5% → <b>3.6%</b></td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>520 → 390</td><td class='num'>23 → <b>14</b></td><td class='num'>4.4% → <b>3.6%</b></td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>414 → 364</td><td class='num'>11 → <b>4</b></td><td class='num'>2.7% → <b>1.1%</b></td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>155 → 133</td><td class='num'>12 → <b>4</b></td><td class='num'>7.7% → <b>3.0%</b></td></tr><tr><td><b>BA</b></td><td>북동부</td><td class='num'>129 → 108</td><td class='num'>11 → <b>4</b></td><td class='num'>8.5% → <b>3.7%</b></td></tr></tbody></table></div>
+  <div class="sec-head"><div class="ptag"><span>주별 현황</span></div><div class="line"></div></div>
+  <div class="block"><h3>늦게 도착한 주문이 많은 주 상위 5개</h3><div class="tsum">전국 예상일 초과 도착 비율 <b>4.9% → 2.9%</b> · 늦게 도착한 주문 <b>184건 → 93건</b></div><table>
+<thead><tr><th>주</th><th>권역</th><th class='num'>이번 달 배송 완료</th><th class='num'>늦게 도착한 주문</th>
+<th class='num'>예상일 초과 도착 비율</th></tr></thead><tbody><tr><td><b>SP</b></td><td>남동부</td><td class='num'>1,270</td><td class='num'>80 → <b>46</b></td><td class='num'>5.5% → <b>3.6%</b></td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>390</td><td class='num'>23 → <b>14</b></td><td class='num'>4.4% → <b>3.6%</b></td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>364</td><td class='num'>11 → <b>4</b></td><td class='num'>2.7% → <b>1.1%</b></td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>133</td><td class='num'>12 → <b>4</b></td><td class='num'>7.7% → <b>3.0%</b></td></tr><tr><td><b>BA</b></td><td>북동부</td><td class='num'>108</td><td class='num'>11 → <b>4</b></td><td class='num'>8.5% → <b>3.7%</b></td></tr></tbody></table>
+    <p class="note">기준: 배송 완료월 · 전월 → 이번 달 · 배송 완료 50건 이상인 주만 표시</p></div>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>배송 경험</span></div><div class="q">배송 완료월별 · 음영은 평소 범위</div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>배송 경험</span></div><div class="line"></div></div>
   <div class="grid2">
     <div class="block"><h3>예상일 초과 도착 비율</h3><div id="c-late" class="chart"></div></div>
     <div class="block"><h3>1~2점 리뷰 비율</h3><div id="c-low" class="chart"></div></div>
   </div>
+  <p class="note">기준: 배송 완료월</p>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>권역 비교</span></div><div class="q">최근 6개월과 그 전 기간 비교</div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>권역 비교</span></div><div class="line"></div></div>
   <div class="block"><h3>권역별 첫 구매 고객 재구매율</h3>
-    <div class="desc">배송 완료월 기준 · 한 달씩 보면 권역별 고객 수가 적어 6개월씩 묶음</div>
-    <div id="c-region" class="chart"></div></div>
+    <div id="c-region" class="chart"></div>
+    <p class="note">기준: 배송 완료월 · 배송 후 30일 이내 재구매 · 한 달씩 보면 권역별 고객 수가 적어 6개월씩 묶음</p></div>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>참고</span></div><div class="q">이번 달과 평소 비교</div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>참고</span></div><div class="line"></div></div>
   <div class="grid2">
     <div class="block"><h3>예상 도착일 대비 도착 시점별 1~2점 리뷰 비율</h3>
-      <div class="desc">늦게 도착한 주문에 대한 불만이 평소보다 커졌는지 확인</div>
-      <div id="c-band" class="chart"></div></div>
+      <div id="c-band" class="chart"></div>
+      <p class="note">기준: 배송 완료월 · 늦게 도착한 주문의 불만이 평소보다 커졌는지 확인</p></div>
     <div class="block"><h3>주문 이후 퍼널</h3>
-      <div class="desc">전월 주문 기준 · 이번 달 주문은 아직 배송 중인 주문이 많아 한 달 전 주문으로 비교</div>
-      <div id="c-funnel" class="chart"></div></div>
+      <div id="c-funnel" class="chart"></div>
+      <p class="note">기준: 전월 주문 · 이번 달 주문은 아직 배송 중인 주문이 많아 한 달 전 주문으로 비교</p></div>
   </div>
   <div class="grid2" style="margin-top:28px">
     <div class="block"><h3>월별 주문 수</h3><div id="c-orders" class="chart"></div></div>
     <div class="block"><h3>월별 거래액 (만 헤알)</h3><div id="c-gmv" class="chart"></div></div>
   </div>
+  <p class="note">기준: 주문월 · 거래액은 배송비 제외 · 마지막 막대가 기준월</p>
 </section>
 
 </div>
