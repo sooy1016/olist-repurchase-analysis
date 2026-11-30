@@ -72,19 +72,18 @@ def _kpis(r):
 def _states(r):
     st, lo, lt = r["states"], r["late_orders"], r["metrics"]["late"]
     summary = (f'<div class="tsum">전국 예상일 초과 도착 비율 <b>{lt["prev"] * 100:.1f}% → {lt["value"] * 100:.1f}%</b> · '
-               f'늦게 도착한 주문 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b> · '
-               f'배송 완료 주문 {lo["deliv_prev"]:,}건 → {lo["deliv"]:,}건</div>')
+               f'늦게 도착한 주문 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b></div>')
     if not len(st):
         return summary + "<p class='nostates'>배송 완료 50건 이상인 주가 없음</p>"
     rate = lambda v: "–" if pd.isna(v) else f"{v * 100:.1f}%"
     rows = "".join(
         f"<tr><td><b>{s}</b></td><td>{x['region']}</td>"
-        f"<td class='num'>{int(x['n_prev']):,} → {int(x['n']):,}</td>"
+        f"<td class='num'>{int(x['n']):,}</td>"
         f"<td class='num'>{int(x['late_n_prev']):,} → <b>{int(x['late_n']):,}</b></td>"
         f"<td class='num'>{rate(x['rate_prev'])} → <b>{rate(x['rate'])}</b></td></tr>"
         for s, x in st.iterrows())
     return f"""{summary}<table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료 주문</th><th class='num'>늦게 도착한 주문</th>
+<thead><tr><th>주</th><th>권역</th><th class='num'>이번 달 배송 완료</th><th class='num'>늦게 도착한 주문</th>
 <th class='num'>예상일 초과 도착 비율</th></tr></thead><tbody>{rows}</tbody></table>"""
 
 
@@ -108,7 +107,6 @@ def build_html(r, headline, details, source, data, echarts_url, months, link_pre
         "%%HEADLINE%%": headline,
         "%%KPIS%%": _kpis(r),
         "%%DETAILS%%": detail_html,
-        "%%AI_TAG%%": '<span class="aitag">AI 작성</span>' if source.startswith("AI") else "",
         "%%STATES%%": _states(r),
         "%%TABLE_TITLE%%": "늦게 도착한 주문이 많은 주 상위 5개",
         "%%DATA%%": json.dumps(data, ensure_ascii=False),
@@ -142,9 +140,9 @@ TEMPLATE = r"""<!DOCTYPE html>
   .top h1 { font-size:26px; margin:6px 0 0; letter-spacing:-0.02em; font-weight:700; }
   .top .sub { font-size:13px; opacity:.78; margin-top:6px; }
   .asof { text-align:right; }
-  .asof .m { font-size:30px; font-weight:700; letter-spacing:-0.02em; line-height:1; }
+  .asof .m { font-size:23px; font-weight:700; letter-spacing:-0.02em; line-height:1; }
   .asof .m span { font-size:12px; font-weight:500; opacity:.7; margin-right:10px; letter-spacing:0; }
-  .asof select { font:inherit; font-size:28px; font-weight:700; color:#fff; background:transparent; border:0;
+  .asof select { font:inherit; font-size:23px; font-weight:700; color:#fff; background:transparent; border:0;
                  border-bottom:2px solid rgba(255,255,255,.55); padding:0 26px 2px 0; cursor:pointer; appearance:none;
                  background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);
                  background-position:calc(100% - 12px) 55%, calc(100% - 6px) 55%; background-size:6px 6px; background-repeat:no-repeat; }
@@ -155,7 +153,6 @@ TEMPLATE = r"""<!DOCTYPE html>
   /* 이번 달 해석 (위: 결론 한 줄, 지표 카드 아래: 상세) */
   .insight { margin:22px 0 20px; padding:18px 24px 18px; background:var(--tint); }
   .lbl { font-size:12.5px; font-weight:700; color:var(--navy); display:flex; align-items:center; gap:8px; }
-  .aitag { font-size:11px; font-weight:500; color:var(--ink3); }
   .insight .txt { font-size:19px; font-weight:700; line-height:1.5; letter-spacing:-0.01em; margin-top:6px; }
   .explain { margin-top:18px; padding:16px 24px 8px; background:var(--tint); }
   .explain .detail { margin:4px 0 0; }
@@ -218,6 +215,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .defs dd { margin:0; }
   .tsum { font-size:13.5px; margin:12px 0 4px; }
   .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
+  .note { font-size:11.5px; color:var(--ink3); margin:8px 0 0; line-height:1.6; }
   .cap { font-size:12px; color:var(--ink3); margin:8px 0 0; }
   .nostates { font-size:13.5px; color:var(--ink2); margin:14px 0 0; padding:14px 16px; background:var(--tint); }
   .bottom { background:var(--navy); color:#fff; margin-top:12px; }
@@ -257,57 +255,60 @@ TEMPLATE = r"""<!DOCTYPE html>
 </dl>
 
 <section class="insight">
-  <div class="lbl">이번 달 해석 %%AI_TAG%%</div>
+  <div class="lbl">이번 달 해석</div>
   <div class="txt">%%HEADLINE%%</div>
 </section>
 
 <section class="kpis">%%KPIS%%</section>
 
 <section class="explain">
-  <div class="lbl">해석 상세 %%AI_TAG%%</div>
+  <div class="lbl">해석 상세</div>
   <ul class="detail">%%DETAILS%%</ul>
 </section>
 
 <section class="block" style="margin-top:36px">
   <h3>첫 구매 고객 재구매율 추이</h3>
-  <div class="desc">배송 완료월별 · 배송 후 30일 이내 재구매 · 음영은 전국 기준 평소 범위</div>
   <div id="c-rep" class="chart tall"></div>
+  <p class="note">기준: 배송 완료월 · 배송 후 30일 이내 재구매 · 평소 범위는 전국 기준</p>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>주별 현황</span></div><div class="q">배송 완료월 기준 · 전월 → 이번 달 · 배송 완료 50건 이상인 주만 표시</div><div class="line"></div></div>
-  <div class="block"><h3>%%TABLE_TITLE%%</h3>%%STATES%%</div>
+  <div class="sec-head"><div class="ptag"><span>주별 현황</span></div><div class="line"></div></div>
+  <div class="block"><h3>%%TABLE_TITLE%%</h3>%%STATES%%
+    <p class="note">기준: 배송 완료월 · 전월 → 이번 달 · 배송 완료 50건 이상인 주만 표시</p></div>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>배송 경험</span></div><div class="q">배송 완료월별 · 음영은 평소 범위</div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>배송 경험</span></div><div class="line"></div></div>
   <div class="grid2">
     <div class="block"><h3>예상일 초과 도착 비율</h3><div id="c-late" class="chart"></div></div>
     <div class="block"><h3>1~2점 리뷰 비율</h3><div id="c-low" class="chart"></div></div>
   </div>
+  <p class="note">기준: 배송 완료월</p>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>권역 비교</span></div><div class="q">최근 6개월과 그 전 기간 비교</div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>권역 비교</span></div><div class="line"></div></div>
   <div class="block"><h3>권역별 첫 구매 고객 재구매율</h3>
-    <div class="desc">배송 완료월 기준 · 한 달씩 보면 권역별 고객 수가 적어 6개월씩 묶음</div>
-    <div id="c-region" class="chart"></div></div>
+    <div id="c-region" class="chart"></div>
+    <p class="note">기준: 배송 완료월 · 배송 후 30일 이내 재구매 · 한 달씩 보면 권역별 고객 수가 적어 6개월씩 묶음</p></div>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>참고</span></div><div class="q">이번 달과 평소 비교</div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>참고</span></div><div class="line"></div></div>
   <div class="grid2">
     <div class="block"><h3>예상 도착일 대비 도착 시점별 1~2점 리뷰 비율</h3>
-      <div class="desc">늦게 도착한 주문에 대한 불만이 평소보다 커졌는지 확인</div>
-      <div id="c-band" class="chart"></div></div>
+      <div id="c-band" class="chart"></div>
+      <p class="note">기준: 배송 완료월 · 늦게 도착한 주문의 불만이 평소보다 커졌는지 확인</p></div>
     <div class="block"><h3>주문 이후 퍼널</h3>
-      <div class="desc">전월 주문 기준 · 이번 달 주문은 아직 배송 중인 주문이 많아 한 달 전 주문으로 비교</div>
-      <div id="c-funnel" class="chart"></div></div>
+      <div id="c-funnel" class="chart"></div>
+      <p class="note">기준: 전월 주문 · 이번 달 주문은 아직 배송 중인 주문이 많아 한 달 전 주문으로 비교</p></div>
   </div>
   <div class="grid2" style="margin-top:28px">
     <div class="block"><h3>월별 주문 수</h3><div id="c-orders" class="chart"></div></div>
     <div class="block"><h3>월별 거래액 (만 헤알)</h3><div id="c-gmv" class="chart"></div></div>
   </div>
+  <p class="note">기준: 주문월 · 거래액은 배송비 제외 · 마지막 막대가 기준월</p>
 </section>
 
 </div>
