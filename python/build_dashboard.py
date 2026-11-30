@@ -10,12 +10,16 @@ HTML 대시보드(ECharts)로 만든다.
 
 입력 : outputs/orders_mart.csv     (주문 1건 = 1행, sql/06_dashboard/40_dashboard_exports.sql ①)
        outputs/first_purchase.csv  (첫 구매 고객 1명 = 1행, 같은 파일 ②)
-출력 : dashboard/index.html        (GitHub Pages로 게시, 화면 구성은 dashboard_page.py)
-       dashboard/analysis.json     (지표별 판정 결과 요약 + 해석 문장)
+출력 : dashboard/index.html        (현재 기준월 화면, GitHub Pages로 게시 · 화면 구성은 dashboard_page.py)
+       dashboard/months/YYYY-MM.html (지난 기준월 화면, 상단 기준월 선택으로 이동)
+       dashboard/analysis.json     (현재 기준월의 지표별 판정 결과 요약 + 해석 문장)
+       dashboard/comments/YYYY-MM.json (기준월별 AI 해석 저장본, 지난 달 화면에 다시 사용)
 해석 : python/ai_comment.py        (Gemini로 해석 문장 작성 후 검증, 실패 시 규칙 기반 요약)
 상태 : dashboard/state.json        (현재 기준월)
 
 [운영 시뮬레이션]
+2017-06~2018-03(10개월)은 이미 매달 자동으로 쌓인 기록으로 가정하고 AI 해석을 한 번에 채운다(--backfill).
+2018-04부터는 실행할 때마다 한 달치 데이터가 새로 들어온 것으로 보고 기준월을 넘긴다(--advance).
 기준월의 마지막 날을 '데이터 기준일'로 보고, 그날까지 일어난 일만 사용한다.
   - 주문      : 주문일 <= 기준일
   - 배송 완료  : 도착일 <= 기준일 (주문 상태값이 아니라 날짜로 판단)
@@ -29,11 +33,13 @@ HTML 대시보드(ECharts)로 만든다.
   python python/build_dashboard.py              # state.json의 기준월로 생성
   python python/build_dashboard.py --advance    # 기준월을 한 달 넘기고 생성 (자동 실행용)
   python python/build_dashboard.py --month 2018-08
+  python python/build_dashboard.py --backfill   # 기준월을 2018-03으로 맞추고 지난 기준월 AI 해석을 채움 (한 번만)
   python python/build_dashboard.py --validate   # 원본 분석 숫자와 대조
 """
 import argparse
 import json
 import os
+import time
 from datetime import datetime
 
 import numpy as np
@@ -47,8 +53,11 @@ ORDERS = os.path.join(ROOT, "outputs", "orders_mart.csv")
 FIRST = os.path.join(ROOT, "outputs", "first_purchase.csv")
 OUT_DIR = os.path.join(ROOT, "dashboard")
 STATE = os.path.join(OUT_DIR, "state.json")
+MONTH_DIR = os.path.join(OUT_DIR, "months")
+COMMENT_DIR = os.path.join(OUT_DIR, "comments")
 
 FIRST_MONTH = pd.Period("2017-06", "M")   # 평소 범위 판정에 필요한 직전 4개월이 쌓이는 첫 달
+LIVE_START = pd.Period("2018-04", "M")    # 자동화 시연 시작 달 (2017-06~2018-03은 이미 매달 쌓인 기록으로 가정)
 LAST_MONTH = pd.Period("2018-08", "M")    # 분석 기간 마지막 달
 REGIONS = ["남동부", "남부", "중서부", "북동부", "북부"]
 BASE_WINDOW, BASE_MIN, Z = 6, 4, 2.0      # 평소 범위: 직전 6개월(최소 4개월) 평균 ± 2 × 표준편차
@@ -202,7 +211,7 @@ def compute(o, f, month):
         gmv=dict(value=gmv, prev=gmv_p),
     )
 
-    # 주별 분해: 예상일 초과 도착 비율 변화에 대한 기여도 (각 주 기여의 합 = 전체 변화)
+    # 주별 분해: 예상일보다 늦게 도착한 주문 수가 전월보다 어느 주에서 늘었나 (주별 증감의 합 = 전체 증감)
     cur = oo[oo["deliv"] & (oo["deliv_month"] == month)]
     pre = oo[oo["deliv"] & (oo["deliv_month"] == month - 1)]
     st = pd.DataFrame({
@@ -213,12 +222,13 @@ def compute(o, f, month):
         "late_n_prev": pre.groupby("customer_state")["late"].sum(),
     })
     num = ["n", "late_n", "n_prev", "late_n_prev"]
-    st[num] = st[num].fillna(0)
-    st["rate"] = st["late_n"] / st["n"].replace(0, np.nan)
-    st["rate_prev"] = st["late_n_prev"] / st["n_prev"].replace(0, np.nan)
-    st["contrib"] = st["late_n"] / len(cur) - st["late_n_prev"] / len(pre)
-    total_change = metrics["late"]["value"] - metrics["late"]["prev"]
-    st = st[st["n"] >= 50].sort_values("contrib", ascending=total_change < 0)
+    st[num] = st[num].fillna(0).astype(int)
+    late_orders = dict(prev=int(pre["late"].sum()), value=int(cur["late"].sum()),
+                       deliv_prev=len(pre), deliv=len(cur))
+    late_orders["change"] = late_orders["value"] - late_orders["prev"]
+    st["change"] = st["late_n"] - st["late_n_prev"]
+    st["share"] = st["change"] / late_orders["change"] if late_orders["change"] else np.nan
+    st = st[st["n"] >= 50].sort_values("change", ascending=late_orders["change"] < 0)
     states = st.head(5)
 
     # 권역별 재구매율: 최근 6개월 코호트 vs 그 전 6개월 코호트 (30일 관찰이 끝난 배송 완료월)
@@ -270,7 +280,7 @@ def compute(o, f, month):
     monthly = (oo.groupby("month").agg(orders=("order_id", "size"))
                  .join(oo[oo["valid"]].groupby("month")["item_price"].sum().rename("gmv")))
 
-    return dict(month=month, cutoff=cutoff, metrics=metrics, total_late_change=total_change,
+    return dict(month=month, cutoff=cutoff, metrics=metrics, late_orders=late_orders,
                 exp=exp, late_lim=late_lim, low_lim=low_lim, coh=coh, rep_lim=rep_lim,
                 states=states, reg=reg, reg_label=reg_label, band=band, band_prev_label=band_prev_label,
                 funnel=funnel, monthly=monthly)
@@ -282,12 +292,13 @@ NAMES = {"repurchase": "첫 구매 고객 재구매율", "late": "예상일 초�
 
 
 def analysis_payload(r):
-    """지표별 값, 평소 범위, 판정, 주별 기여를 정리한 요약 (dashboard/analysis.json)"""
+    """지표별 값, 평소 범위, 판정, 주별 증감을 정리한 요약 (dashboard/analysis.json)"""
     m = r["metrics"]
-    top = [dict(state=s, region=row["region"], orders=int(row["n"]),
-                rate=round(row["rate"] * 100, 1), rate_prev=None if pd.isna(row["rate_prev"]) else round(row["rate_prev"] * 100, 1),
-                contribution_pp=round(row["contrib"] * 100, 2))
+    top = [dict(state=s, region=row["region"], late_orders_prev=int(row["late_n_prev"]),
+                late_orders=int(row["late_n"]), change=int(row["change"]),
+                share_of_change_pct=None if pd.isna(row["share"]) else round(row["share"] * 100))
            for s, row in r["states"].iterrows()]
+    lo = r["late_orders"]
     pct = lambda v, d=2: None if v is None or pd.isna(v) else round(v * 100, d)
     return dict(
         month=str(r["month"]),
@@ -299,7 +310,8 @@ def analysis_payload(r):
         repurchase_detail=dict(cohort=m["repurchase"]["cohort"], customers=m["repurchase"]["n"],
                                southeast_pct=pct(m["repurchase"]["se"]),
                                southeast_prev_pct=pct(m["repurchase"]["se_prev"])),
-        late_change_total_pp=pct(r["total_late_change"]),
+        late_orders=dict(name="예상일 초과 도착 주문 수", prev=lo["prev"], value=lo["value"], change=lo["change"],
+                         deliveries_prev=lo["deliv_prev"], deliveries=lo["deliv"]),
         late_change_by_state=top,
         orders=dict(name="주문 수", value=m["orders"]["value"], prev=m["orders"]["prev"],
                     change_pct=round((m["orders"]["value"] / m["orders"]["prev"] - 1) * 100, 1)),
@@ -329,10 +341,13 @@ def rule_comment(r):
                        f"평소 범위 {x['lo'] * 100:.2f}~{x['hi'] * 100:.2f}% · {x['position']}")
     if not outside:
         details.append("평소 범위를 벗어난 지표 없음")
-    if len(r["states"]):
+    lo = r["late_orders"]
+    if len(r["states"]) and lo["change"]:
         s = r["states"].iloc[0]
-        details.append(f"예상일 초과 도착 비율 전월 대비 {r['total_late_change'] * 100:+.2f}%p, "
-                       f"가장 큰 기여는 {r['states'].index[0]}({s['region']}) {s['contrib'] * 100:+.2f}%p")
+        word = "증가" if lo["change"] > 0 else "감소"
+        details.append(f"예상일 초과 도착 주문 {lo['prev']:,}건 → {lo['value']:,}건 ({abs(lo['change']):,}건 {word}), "
+                       f"가장 많이 {'늘어난' if lo['change'] > 0 else '줄어든'} 곳은 {r['states'].index[0]}, "
+                       f"{abs(int(s['change'])):,}건 {word}")
     if "late" in warn or "low_review" in warn:
         details.append("예상일 초과 도착은 1~2점 리뷰 증가·낮은 재구매율과 관련 → 다음 달 재구매율 확인 필요")
     return headline, details
@@ -394,6 +409,8 @@ def main():
     ap.add_argument("--month", help="기준월 지정 (예: 2018-08)")
     ap.add_argument("--validate", action="store_true", help="원본 분석 숫자와 대조만 함")
     ap.add_argument("--no-ai", action="store_true", help="AI 해석 없이 규칙 기반 요약만 사용")
+    ap.add_argument("--backfill", action="store_true",
+                    help="기준월을 자동화 시작 직전 달로 맞추고, 저장된 해석이 없는 지난 기준월의 AI 해석을 채움")
     args = ap.parse_args()
 
     o, f = load()
@@ -402,30 +419,58 @@ def main():
         return
 
     month = pd.Period(args.month, "M") if args.month else read_state()
-    if args.advance:
+    if args.backfill:
+        month = LIVE_START - 1
+    elif args.advance:
         month = month + 1
-        if month > LAST_MONTH:          # 데이터 끝에 도달하면 처음으로
-            month = FIRST_MONTH
+        if month > LAST_MONTH:          # 데이터 끝에 도달하면 자동화 시작 달로 돌아감 (누적 기간 기록은 유지)
+            month = LIVE_START
     month = min(max(month, FIRST_MONTH), LAST_MONTH)
 
-    r = compute(o, f, month)
-    payload = analysis_payload(r)
-    headline, details = rule_comment(r)
-    source = ""
-    ai = None if args.no_ai else ai_comment.generate(payload)
-    if ai:
-        headline, details, source = ai
-    payload["comment"] = dict(headline=headline, details=details,
-                              source=source or "규칙 기반 요약")
+    os.makedirs(MONTH_DIR, exist_ok=True)
+    os.makedirs(COMMENT_DIR, exist_ok=True)
+    months = [str(m) for m in pd.period_range(FIRST_MONTH, month, freq="M")]
+    for name in os.listdir(MONTH_DIR):      # 데이터 끝에서 처음으로 돌아간 경우, 기준월 이후 화면은 지움
+        if name.endswith(".html") and name[:-5] not in months:
+            os.remove(os.path.join(MONTH_DIR, name))
 
-    os.makedirs(OUT_DIR, exist_ok=True)
-    with open(os.path.join(OUT_DIR, "index.html"), "w", encoding="utf-8") as fp:
-        fp.write(build_html(r, headline, details, source, chart_data(r), ECHARTS))
-    with open(os.path.join(OUT_DIR, "analysis.json"), "w", encoding="utf-8") as fp:
-        json.dump(payload, fp, ensure_ascii=False, indent=2)
+    # 지난 기준월 화면도 매번 다시 만든다 (계산은 코드라 빠름).
+    # AI 해석은 현재 기준월만 새로 쓰고, 지난 달은 저장해 둔 해석을 다시 쓴다 (없으면 규칙 기반 요약).
+    # --backfill이면 저장된 해석이 없는 모든 달을 새로 쓴다.
+    for m in months:
+        r = compute(o, f, pd.Period(m, "M"))
+        payload = analysis_payload(r)
+        headline, details = rule_comment(r)
+        source = ""
+        saved = os.path.join(COMMENT_DIR, f"{m}.json")
+        need_ai = (args.backfill and not os.path.exists(saved)) or (m == str(month) and not args.backfill)
+        ai = None
+        if need_ai and not args.no_ai:
+            if args.backfill:
+                time.sleep(5)               # 여러 달을 연달아 요청하므로 간격을 둠 (무료 요금제 분당 요청 수 제한)
+            ai = ai_comment.generate(payload)
+            if ai:
+                headline, details, source = ai
+                with open(saved, "w", encoding="utf-8") as fp:
+                    json.dump(dict(headline=headline, details=details, source=source), fp, ensure_ascii=False, indent=2)
+        if not ai and os.path.exists(saved):     # 새 해석이 없으면 저장된 해석 사용
+            with open(saved, encoding="utf-8") as fp:
+                c = json.load(fp)
+            headline, details, source = c["headline"], c["details"], c["source"]
+
+        data = chart_data(r)
+        with open(os.path.join(MONTH_DIR, f"{m}.html"), "w", encoding="utf-8") as fp:
+            fp.write(build_html(r, headline, details, source, data, ECHARTS, months, link_prefix=""))
+        if m == str(month):
+            with open(os.path.join(OUT_DIR, "index.html"), "w", encoding="utf-8") as fp:
+                fp.write(build_html(r, headline, details, source, data, ECHARTS, months, link_prefix="months/"))
+            payload["comment"] = dict(headline=headline, details=details, source=source or "규칙 기반 요약")
+            with open(os.path.join(OUT_DIR, "analysis.json"), "w", encoding="utf-8") as fp:
+                json.dump(payload, fp, ensure_ascii=False, indent=2)
+
     with open(STATE, "w", encoding="utf-8") as fp:
         json.dump({"current_month": str(month)}, fp, ensure_ascii=False)
-    print(f"대시보드 생성 완료: 기준월 {month} → dashboard/index.html")
+    print(f"대시보드 생성 완료: 기준월 {month} → dashboard/index.html (선택 가능한 기준월 {len(months)}개)")
 
 
 if __name__ == "__main__":

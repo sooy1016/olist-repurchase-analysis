@@ -70,37 +70,50 @@ def _kpis(r):
 
 
 def _states(r):
-    st = r["states"]
-    if not len(st):
-        return "<p class='k-note'>비교할 주가 없음</p>"
+    st, lo = r["states"], r["late_orders"]
+    word = "증가" if lo["change"] >= 0 else "감소"
+    summary = (f'<div class="tsum">예상일 초과 도착 주문 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b> '
+               f'({abs(lo["change"]):,}건 {word})<span>같은 기간 배송 완료 {lo["deliv_prev"]:,}건 → {lo["deliv"]:,}건</span></div>')
+    if not len(st) or not lo["change"]:
+        return summary + "<p class='k-note'>전월과 비교할 증감이 없음</p>"
     rows = "".join(
-        f"<tr><td><b>{s}</b></td><td>{x['region']}</td><td class='num'>{int(x['n']):,}</td>"
-        f"<td class='num'>{'' if pd.isna(x['rate_prev']) else f'{x.rate_prev * 100:.1f}%'}</td>"
-        f"<td class='num'>{x['rate'] * 100:.1f}%</td>"
-        f"<td class='num em'>{x['contrib'] * 100:+.2f}%p</td></tr>"
+        f"<tr><td><b>{s}</b></td><td>{x['region']}</td>"
+        f"<td class='num'>{int(x['n_prev']):,} → {int(x['n']):,}</td>"
+        f"<td class='num'>{int(x['late_n_prev']):,} → {int(x['late_n']):,}</td>"
+        f"<td class='num em'>{int(x['change']):+,}</td>"
+        f"<td class='num'>{'' if pd.isna(x['share']) else f'{x.share * 100:.0f}%'}</td></tr>"
         for s, x in st.iterrows())
-    return f"""<table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료</th><th class='num'>전월</th>
-<th class='num'>이번 달</th><th class='num'>변화 기여</th></tr></thead><tbody>{rows}</tbody></table>
-<p class='k-note'>전체 변화 {r['total_late_change'] * 100:+.2f}%p를 주별로 나눈 값 · 배송 완료 50건 이상인 주만 표시</p>"""
+    return f"""{summary}<table>
+<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료</th><th class='num'>늦게 도착</th>
+<th class='num'>증감</th><th class='num'>전체 {word} 중</th></tr></thead><tbody>{rows}</tbody></table>
+<p class='k-note'>전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시 · 전체 {word} 중 = 주별 증감 ÷ 전체 증감</p>"""
+
+
+def _month_select(r, months, link_prefix):
+    cur = str(r["month"])
+    opts = "".join(f'<option value="{link_prefix}{m}.html"{" selected" if m == cur else ""}>{m}</option>'
+                   for m in reversed(months))
+    return f'<select id="month" onchange="location.href=this.value" aria-label="기준월 선택">{opts}</select>'
 
 
 # ------------------------------------------------------------------ 페이지
-def build_html(r, headline, details, source, data, echarts_url):
+def build_html(r, headline, details, source, data, echarts_url, months, link_prefix=""):
     built = datetime.now().strftime("%Y-%m-%d %H:%M")
     detail_html = "".join(f"<li>{d}</li>" for d in details)
     src_html = f'<div class="src">{source}</div>' if source else ""
     page = TEMPLATE
     for k, v in {
         "%%ECHARTS%%": echarts_url,
-        "%%MONTH%%": str(r["month"]),
+        "%%MONTH%%": _month_select(r, months, link_prefix),
         "%%CUTOFF%%": f"{r['cutoff']:%Y-%m-%d}",
         "%%BUILT%%": built,
         "%%HEADLINE%%": headline,
         "%%SOURCE%%": src_html,
         "%%KPIS%%": _kpis(r),
         "%%DETAILS%%": detail_html,
+        "%%DETAIL_TITLE%%": "AI 해석" if source.startswith("AI") else "해석",
         "%%STATES%%": _states(r),
+        "%%TABLE_TITLE%%": "예상일 초과 도착 주문 · 주별 " + ("증가" if r["late_orders"]["change"] >= 0 else "감소") + " 상위 5개",
         "%%DATA%%": json.dumps(data, ensure_ascii=False),
     }.items():
         page = page.replace(k, v)
@@ -133,7 +146,13 @@ TEMPLATE = r"""<!DOCTYPE html>
   .top .sub { font-size:13px; opacity:.78; margin-top:6px; }
   .asof { text-align:right; }
   .asof .m { font-size:30px; font-weight:700; letter-spacing:-0.02em; line-height:1; }
-  .asof .m span { font-size:12px; font-weight:500; opacity:.7; margin-right:8px; letter-spacing:0; }
+  .asof .m span { font-size:12px; font-weight:500; opacity:.7; margin-right:10px; letter-spacing:0; }
+  .asof select { font:inherit; font-size:28px; font-weight:700; color:#fff; background:transparent; border:0;
+                 border-bottom:2px solid rgba(255,255,255,.55); padding:0 26px 2px 0; cursor:pointer; appearance:none;
+                 background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);
+                 background-position:calc(100% - 12px) 55%, calc(100% - 6px) 55%; background-size:6px 6px; background-repeat:no-repeat; }
+  .asof select:focus { outline:2px solid #fff; outline-offset:3px; }
+  .asof option { color:#121826; font-size:15px; font-weight:500; }
   .asof .d { font-size:12px; opacity:.7; margin-top:8px; line-height:1.6; }
 
   /* 이번 달 요약 */
@@ -191,10 +210,11 @@ TEMPLATE = r"""<!DOCTYPE html>
   .num { text-align:right; font-variant-numeric:tabular-nums; }
 
   /* 하단 */
-  .defs { margin-top:52px; padding:22px 0; border-top:1px solid var(--rule); font-size:12px; color:var(--ink2);
-          line-height:1.75; display:grid; grid-template-columns:150px 1fr; gap:6px 24px; }
-  .defs dt { font-weight:700; color:var(--navy); }
-  .defs dd { margin:0; }
+  .defs { margin:0; padding:18px 0 16px; border-bottom:1px solid var(--rule); font-size:12px; color:var(--ink2);
+          line-height:1.6; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px 28px; }
+  .defs div b { display:block; color:var(--navy); font-size:12px; margin-bottom:1px; }
+  .tsum { font-size:13.5px; margin:12px 0 4px; }
+  .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
   .bottom { background:var(--navy); color:#fff; margin-top:12px; }
   .bottom .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:14px;
                   padding-bottom:14px; font-size:12px; }
@@ -222,6 +242,15 @@ TEMPLATE = r"""<!DOCTYPE html>
 
 <div class="wrap">
 
+<section class="defs" aria-label="지표 정의">
+  <div><b>데이터</b>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 수집해 운영 환경을 시뮬레이션. 배송 완료는 도착일이 기준일 이전인지로 판단</div>
+  <div><b>평소 범위</b>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</div>
+  <div><b>거래액</b>상품 가격 합계 (배송비 제외, 취소·상품 없음 주문 제외)</div>
+  <div><b>첫 구매 고객 재구매율</b>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율 (첫 구매와 같은 날 주문 제외). 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</div>
+  <div><b>예상일 초과 도착 비율</b>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</div>
+  <div><b>1~2점 리뷰 비율</b>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</div>
+</section>
+
 <section class="summary">
   <div class="lbl">이번 달 요약</div>
   <div class="txt">%%HEADLINE%%%%SOURCE%%</div>
@@ -236,10 +265,10 @@ TEMPLATE = r"""<!DOCTYPE html>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>이번 달 변화</span></div><div class="q">무엇이 변했고, 어디서 변했나</div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>주별 변화</span></div><div class="line"></div></div>
   <div class="grid2">
-    <div class="block"><h3>해석</h3><ul class="detail">%%DETAILS%%</ul>%%SOURCE%%</div>
-    <div class="block"><h3>예상일 초과 도착 비율 변화 기여 상위 5개 주</h3>%%STATES%%</div>
+    <div class="block"><h3>%%TABLE_TITLE%%</h3>%%STATES%%</div>
+    <div class="block"><h3>%%DETAIL_TITLE%%</h3><ul class="detail">%%DETAILS%%</ul>%%SOURCE%%</div>
   </div>
 </section>
 
@@ -274,21 +303,6 @@ TEMPLATE = r"""<!DOCTYPE html>
   </div>
 </section>
 
-<dl class="defs">
-  <dt>첫 구매 고객 재구매율</dt>
-  <dd>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율(첫 구매와 같은 날 주문 제외). 배송 후 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</dd>
-  <dt>예상일 초과 도착 비율</dt>
-  <dd>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</dd>
-  <dt>1~2점 리뷰 비율</dt>
-  <dd>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율</dd>
-  <dt>거래액</dt>
-  <dd>상품 가격 합계(배송비 제외, 취소·상품 없음 주문 제외)</dd>
-  <dt>평소 범위</dt>
-  <dd>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</dd>
-  <dt>데이터</dt>
-  <dd>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 공급해 운영 환경을 시뮬레이션.
-      배송 완료는 도착일이 기준일 이전인지로 판단. 리뷰 작성일 정보가 없어 기준일 이후 작성된 리뷰도 포함될 수 있음</dd>
-</dl>
 </div>
 
 <div class="bottom"><div class="wrap">

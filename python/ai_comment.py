@@ -2,7 +2,7 @@
 대시보드 해석 문장 생성 (Gemini API) + 검증
 ------------------------------------------------------------
 역할 분담
-  - 계산·판정 : build_dashboard.py (지표, 평소 범위, 정상/주의, 주별 기여)
+  - 계산·판정 : build_dashboard.py (지표, 평소 범위, 정상/주의, 주별 증감)
   - 문장 작성 : Gemini (판정 결과를 읽고 결론 1줄 + 상세 해석 작성)
   - 검증     : 이 파일 (숫자, 표현, 판정과의 일치 여부)
 검증을 통과하지 못하거나 API 키가 없으면 규칙 기반 요약을 그대로 사용한다.
@@ -32,7 +32,9 @@ DEFINITIONS = """\
 - 예상일 초과 도착 비율: 해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율
 - 1~2점 리뷰 비율: 해당 월 배송 완료 주문 중 리뷰가 1~2점인 비율
 - 평소 범위: 최근 6개월 평균 ± 2 × 표준편차. 나쁜 쪽으로 벗어나면 '주의', 그 외는 '정상'
-- late_change_by_state.contribution_pp: 전체 예상일 초과 도착 비율 변화를 주별로 나눈 값 (합하면 전체 변화)
+- late_orders: 예상 도착일보다 늦게 도착한 주문 수 (prev 전월, value 이번 달, change 증감 건수), deliveries는 배송 완료 주문 수
+- late_change_by_state: 늦게 도착한 주문 수의 주별 증감 (change, 건)과 전체 증감 중 비중 (share_of_change_pct, %).
+  주별 증감을 모두 더하면 late_orders.change
 - 주문 수: 해당 월 주문 건수 / 거래액: 해당 월 상품 가격 합계 (배송비 제외, 단위 만 헤알)"""
 
 PAST_FINDINGS = """\
@@ -63,6 +65,7 @@ def build_prompt(payload):
 5. 문장은 '~임', '~함', '~필요' 같은 개조식으로 끝낸다. 담당 부서나 담당자는 지정하지 않는다.
 6. '첫 구매 고객 재구매율'을 말할 때는 '2017년 12월 배송 고객 기준'처럼 repurchase_detail.cohort 달을 함께 쓴다. 기준월의 재구매율처럼 쓰지 않는다.
 7. 지표는 JSON의 name에 적힌 한국어 이름 그대로 부른다 (예: 거래액). GMV, AOV처럼 한눈에 이해하기 어려운 약어는 쓰지 않는다.
+8. 건수 증감은 '120건 증가', '15건 감소'처럼 쓴다. '+120건'처럼 부호를 붙이지 않는다.
 
 [출력 형식]
 JSON 하나만 출력한다: {{"headline": "...", "details": ["...", "..."]}}"""
@@ -135,6 +138,9 @@ def validate(result, payload):
 
     if "첫 구매 고객 재구매율" in text and not mentions_month(text, payload["repurchase_detail"]["cohort"]):
         return False, f"재구매율의 배송 완료월({payload['repurchase_detail']['cohort']})을 밝히지 않음"
+
+    if re.search(r"[+\-−]\s?\d[\d,]*\s*건", text):
+        return False, "건수 증감에 부호 사용 ('120건 증가'처럼 써야 함)"
 
     has_warn = any(m["status"] == "주의" for m in payload["metrics"].values())
     if has_warn != ("주의" in headline):
