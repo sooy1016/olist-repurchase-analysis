@@ -71,25 +71,21 @@ def _kpis(r):
 
 def _states(r):
     st, lo, lt = r["states"], r["late_orders"], r["metrics"]["late"]
-    rate = f"{lt['prev'] * 100:.1f}% → {lt['value'] * 100:.1f}%"
-    summary = (f'<div class="tsum">예상일 초과 도착 비율 <b>{rate}</b> · '
-               f'늦게 도착한 주문 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b>'
-               f'<span>같은 기간 배송 완료 주문 {lo["deliv_prev"]:,}건 → {lo["deliv"]:,}건</span></div>')
-    if not lo["show_states"] or not len(st):
-        if not lo["rate_up"]:
-            msg = "예상일 초과 도착 비율이 전월보다 낮아져 주별 비교를 생략함"
-        else:
-            msg = "비율은 올랐지만 늦게 도착한 주문 수는 늘지 않아 주별 비교를 생략함"
-        return summary + f"<p class='nostates'>{msg}</p>"
+    summary = (f'<div class="tsum">전국 예상일 초과 도착 비율 <b>{lt["prev"] * 100:.1f}% → {lt["value"] * 100:.1f}%</b> · '
+               f'늦게 도착한 주문 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b> · '
+               f'배송 완료 주문 {lo["deliv_prev"]:,}건 → {lo["deliv"]:,}건</div>')
+    if not len(st):
+        return summary + "<p class='nostates'>배송 완료 50건 이상인 주가 없음</p>"
+    rate = lambda v: "–" if pd.isna(v) else f"{v * 100:.1f}%"
     rows = "".join(
         f"<tr><td><b>{s}</b></td><td>{x['region']}</td>"
         f"<td class='num'>{int(x['n_prev']):,} → {int(x['n']):,}</td>"
-        f"<td class='num'>{int(x['late_n_prev']):,} → {int(x['late_n']):,}</td>"
-        f"<td class='num em'>{int(x['change']):,}건</td></tr>"
+        f"<td class='num'>{int(x['late_n_prev']):,} → <b>{int(x['late_n']):,}</b></td>"
+        f"<td class='num'>{rate(x['rate_prev'])} → <b>{rate(x['rate'])}</b></td></tr>"
         for s, x in st.iterrows())
-    return f"""<p class='cap'>주별 증가 상위 5개 · 전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시</p>{summary}<table>
+    return f"""{summary}<table>
 <thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료 주문</th><th class='num'>늦게 도착한 주문</th>
-<th class='num'>늘어난 지연 주문</th></tr></thead><tbody>{rows}</tbody></table>"""
+<th class='num'>예상일 초과 도착 비율</th></tr></thead><tbody>{rows}</tbody></table>"""
 
 
 def _month_select(r, months, link_prefix):
@@ -112,9 +108,9 @@ def build_html(r, headline, details, source, data, echarts_url, months, link_pre
         "%%HEADLINE%%": headline,
         "%%KPIS%%": _kpis(r),
         "%%DETAILS%%": detail_html,
-        "%%DETAIL_TITLE%%": "AI 해석" if source.startswith("AI") else "해석",
+        "%%AI_TAG%%": '<span class="aitag">AI 작성</span>' if source.startswith("AI") else "",
         "%%STATES%%": _states(r),
-        "%%TABLE_TITLE%%": "예상일 초과 도착 주문",
+        "%%TABLE_TITLE%%": "늦게 도착한 주문이 많은 주 상위 5개",
         "%%DATA%%": json.dumps(data, ensure_ascii=False),
     }.items():
         page = page.replace(k, v)
@@ -156,11 +152,16 @@ TEMPLATE = r"""<!DOCTYPE html>
   .asof option { color:#121826; font-size:15px; font-weight:500; }
   .asof .d { font-size:12px; opacity:.7; margin-top:8px; line-height:1.6; }
 
-  /* 이번 달 요약 */
-  .summary { display:grid; grid-template-columns:150px 1fr; gap:24px; padding:26px 0 24px;
-             border-bottom:1px solid var(--rule); }
-  .summary .lbl { font-size:12.5px; font-weight:700; color:var(--navy); padding-top:3px; }
-  .summary .txt { font-size:18px; font-weight:600; line-height:1.55; letter-spacing:-0.01em; }
+  /* 이번 달 해석 (위: 결론 한 줄, 지표 카드 아래: 상세) */
+  .insight { margin:22px 0 20px; padding:18px 24px 18px; background:var(--tint); }
+  .lbl { font-size:12.5px; font-weight:700; color:var(--navy); display:flex; align-items:center; gap:8px; }
+  .aitag { font-size:11px; font-weight:500; color:var(--ink3); }
+  .insight .txt { font-size:19px; font-weight:700; line-height:1.5; letter-spacing:-0.01em; margin-top:6px; }
+  .explain { margin-top:18px; padding:16px 24px 8px; background:var(--tint); }
+  .explain .detail { margin:4px 0 0; }
+  .explain .detail li { font-size:14px; padding:9px 0 9px 32px; border-bottom:1px solid rgba(0,57,132,0.10); }
+  .explain .detail li:last-child { border-bottom:0; }
+  .explain .detail li::before { top:9px; }
   .src { font-size:11.5px; color:var(--ink3); margin-top:6px; font-weight:400; }
 
   /* KPI */
@@ -226,7 +227,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 
   @media (max-width:900px) {
     .kpis { grid-template-columns:1fr 1fr; } .kpi:nth-child(2) { border-right:0; }
-    .grid2 { grid-template-columns:1fr; } .summary, .defs { grid-template-columns:1fr; }
+    .grid2 { grid-template-columns:1fr; } .defs { grid-template-columns:1fr; }
     .asof { text-align:left; }
   }
 </style></head>
@@ -255,25 +256,27 @@ TEMPLATE = r"""<!DOCTYPE html>
   <dt>1~2점 리뷰 비율</dt><dd>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</dd>
 </dl>
 
-<section class="summary">
-  <div class="lbl">이번 달 요약</div>
+<section class="insight">
+  <div class="lbl">이번 달 해석 %%AI_TAG%%</div>
   <div class="txt">%%HEADLINE%%</div>
 </section>
 
 <section class="kpis">%%KPIS%%</section>
 
-<section class="block" style="margin-top:30px">
+<section class="explain">
+  <div class="lbl">해석 상세 %%AI_TAG%%</div>
+  <ul class="detail">%%DETAILS%%</ul>
+</section>
+
+<section class="block" style="margin-top:36px">
   <h3>첫 구매 고객 재구매율 추이</h3>
   <div class="desc">배송 완료월별 · 배송 후 30일 이내 재구매 · 음영은 전국 기준 평소 범위</div>
   <div id="c-rep" class="chart tall"></div>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>주별 변화</span></div><div class="line"></div></div>
-  <div class="grid2">
-    <div class="block"><h3>%%TABLE_TITLE%%</h3>%%STATES%%</div>
-    <div class="block"><h3>%%DETAIL_TITLE%%</h3><ul class="detail">%%DETAILS%%</ul></div>
-  </div>
+  <div class="sec-head"><div class="ptag"><span>주별 현황</span></div><div class="q">배송 완료월 기준 · 전월 → 이번 달 · 배송 완료 50건 이상인 주만 표시</div><div class="line"></div></div>
+  <div class="block"><h3>%%TABLE_TITLE%%</h3>%%STATES%%</div>
 </section>
 
 <section class="sec">

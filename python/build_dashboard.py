@@ -211,7 +211,7 @@ def compute(o, f, month):
         gmv=dict(value=gmv, prev=gmv_p),
     )
 
-    # 주별 분해: 예상일보다 늦게 도착한 주문 수가 전월보다 어느 주에서 늘었나 (주별 증감의 합 = 전체 증감)
+    # 주별 현황: 이번 달 늦게 도착한 주문이 많은 주 (전월과 함께 표시)
     cur = oo[oo["deliv"] & (oo["deliv_month"] == month)]
     pre = oo[oo["deliv"] & (oo["deliv_month"] == month - 1)]
     st = pd.DataFrame({
@@ -223,16 +223,11 @@ def compute(o, f, month):
     })
     num = ["n", "late_n", "n_prev", "late_n_prev"]
     st[num] = st[num].fillna(0).astype(int)
+    st["rate"] = st["late_n"] / st["n"].replace(0, np.nan)
+    st["rate_prev"] = st["late_n_prev"] / st["n_prev"].replace(0, np.nan)
     late_orders = dict(prev=int(pre["late"].sum()), value=int(cur["late"].sum()),
                        deliv_prev=len(pre), deliv=len(cur))
-    late_orders["change"] = late_orders["value"] - late_orders["prev"]
-    st["change"] = st["late_n"] - st["late_n_prev"]
-    # 비율과 늦게 도착한 주문 수가 함께 늘어난 달만 주별로 나눠 본다.
-    # (주문이 늘어 건수만 늘었거나 비율이 내려간 달은 주별 증가가 비율 변화를 설명하지 못함)
-    late_orders["rate_up"] = metrics["late"]["value"] > metrics["late"]["prev"]
-    late_orders["show_states"] = late_orders["rate_up"] and late_orders["change"] > 0
-    st = st[(st["n"] >= 50) & (st["change"] > 0)].sort_values("change", ascending=False)
-    states = st.head(5) if late_orders["show_states"] else st.head(0)
+    states = st[st["n"] >= 50].sort_values(["late_n", "n"], ascending=False).head(5)
 
     # 권역별 재구매율: 최근 6개월 코호트 vs 그 전 6개월 코호트 (30일 관찰이 끝난 배송 완료월)
     done = coh.index
@@ -295,10 +290,12 @@ NAMES = {"repurchase": "첫 구매 고객 재구매율", "late": "예상일 초�
 
 
 def analysis_payload(r):
-    """지표별 값, 평소 범위, 판정, 주별 증감을 정리한 요약 (dashboard/analysis.json)"""
+    """지표별 값, 평소 범위, 판정, 주별 현황을 정리한 요약 (dashboard/analysis.json)"""
     m = r["metrics"]
-    top = [dict(state=s, region=row["region"], late_orders_prev=int(row["late_n_prev"]),
-                late_orders=int(row["late_n"]), change=int(row["change"]))
+    rate = lambda v: None if pd.isna(v) else round(v * 100, 1)
+    top = [dict(state=s, region=row["region"], deliveries=int(row["n"]),
+                late_orders_prev=int(row["late_n_prev"]), late_orders=int(row["late_n"]),
+                late_rate_prev_pct=rate(row["rate_prev"]), late_rate_pct=rate(row["rate"]))
            for s, row in r["states"].iterrows()]
     lo = r["late_orders"]
     pct = lambda v, d=2: None if v is None or pd.isna(v) else round(v * 100, d)
@@ -310,11 +307,12 @@ def analysis_payload(r):
                          position=m[k]["position"])
                  for k in NAMES},
         repurchase_detail=dict(cohort=m["repurchase"]["cohort"], customers=m["repurchase"]["n"],
-                               southeast_pct=pct(m["repurchase"]["se"]),
-                               southeast_prev_pct=pct(m["repurchase"]["se_prev"])),
-        late_orders=dict(name="예상일 초과 도착 주문 수", prev=lo["prev"], value=lo["value"], change=lo["change"],
+                               southeast=dict(name="남동부 첫 구매 고객 재구매율",
+                                              value_pct=pct(m["repurchase"]["se"]),
+                                              prev_pct=pct(m["repurchase"]["se_prev"]))),
+        late_orders=dict(name="늦게 도착한 주문 수", prev=lo["prev"], value=lo["value"],
                          deliveries_prev=lo["deliv_prev"], deliveries=lo["deliv"]),
-        late_change_by_state=top,
+        late_orders_by_state=top,
         orders=dict(name="주문 수", value=m["orders"]["value"], prev=m["orders"]["prev"],
                     change_pct=round((m["orders"]["value"] / m["orders"]["prev"] - 1) * 100, 1)),
         sales=dict(name="거래액 (만 헤알)", value=round(m["gmv"]["value"] / 10000, 1),
@@ -324,32 +322,39 @@ def analysis_payload(r):
 
 
 def rule_comment(r):
-    """규칙 기반 요약 (개조식): (결론 1줄, 상세 목록)"""
-    m = r["metrics"]
+    """규칙 기반 요약 (개조식): (결론 1줄, 상세 목록). 각 항목은 핵심 숫자 → 의미 순서"""
+    m, mon = r["metrics"], r["month"]
     warn = [k for k in NAMES if m[k]["status"] == "주의"]
-    outside = [k for k in NAMES if m[k]["position"] in ("범위보다 높음", "범위보다 낮음")]
+    pp = lambda x: f"{abs(x['value'] - x['prev']) * 100:.2f}%p {'오름' if x['value'] >= x['prev'] else '내림'}"
 
     if warn:
-        headline = "주의: " + ", ".join(
-            f"{NAMES[k]} 평소 범위 {'초과' if m[k]['position'] == '범위보다 높음' else '미달'} "
-            f"({m[k]['value'] * 100:.{2 if k == 'repurchase' else 1}f}%)" for k in warn)
+        headline = "주의: " + ", ".join(NAMES[k] for k in warn) + " 평소 범위 " + \
+            ("초과" if all(m[k]["position"] == "범위보다 높음" for k in warn) else "이탈")
     else:
-        headline = "주요 지표 모두 정상 범위"
+        headline = "주요 지표 모두 평소 범위 안"
 
     details = []
-    for k in outside:
-        x = m[k]
-        details.append(f"{NAMES[k]} {x['value'] * 100:.2f}% (전월 {x['prev'] * 100:.2f}%), "
-                       f"평소 범위 {x['lo'] * 100:.2f}~{x['hi'] * 100:.2f}% · {x['position']}")
-    if not outside:
-        details.append("평소 범위를 벗어난 지표 없음")
-    lo = r["late_orders"]
-    if len(r["states"]):
-        s = r["states"].iloc[0]
-        details.append(f"늦게 도착한 주문 {lo['prev']:,}건 → {lo['value']:,}건 ({lo['change']:,}건 증가), "
-                       f"가장 많이 늘어난 곳은 {r['states'].index[0]}, {int(s['change']):,}건 증가")
+    st = r["states"]
+    up = st[st["rate"] > st["rate_prev"]].assign(d=lambda x: x["rate"] - x["rate_prev"]).sort_values("d", ascending=False)
+    lt, lw, rp = m["late"], m["low_review"], m["repurchase"]
+    if "late" in warn:
+        where = (f" 늦게 도착한 주문이 많은 주 중 지연 비율이 크게 오른 곳은 {'·'.join(up.index[:3])}"
+                 if len(up) else "")
+        details.append(f"예상일 초과 도착 비율 {lt['value'] * 100:.1f}%로 전월보다 {pp(lt)}.{where}")
+    if "low_review" in warn:
+        together = ", 배송 지연과 함께 나타남" if "late" in warn else ""
+        details.append(f"1~2점 리뷰 비율 {lw['value'] * 100:.1f}%로 전월보다 {pp(lw)}{together}")
     if "late" in warn or "low_review" in warn:
-        details.append("예상일 초과 도착은 1~2점 리뷰 증가·낮은 재구매율과 관련 → 다음 달 재구매율 확인 필요")
+        details.append(f"{rp['cohort']} 배송 고객 첫 구매 고객 재구매율은 {rp['value'] * 100:.2f}%({rp['status']}). "
+                       f"{mon} 배송 고객 재구매율은 다음 달 확정되므로 확인 필요")
+    if "repurchase" in warn:
+        details.append(f"{rp['cohort']} 배송 고객 첫 구매 고객 재구매율 {rp['value'] * 100:.2f}%로 전월보다 {pp(rp)}, "
+                       f"남동부는 {rp['se'] * 100:.2f}%")
+    if not warn:
+        details.append(f"예상일 초과 도착 비율 {lt['value'] * 100:.1f}%, 1~2점 리뷰 비율 {lw['value'] * 100:.1f}%, "
+                       f"{rp['cohort']} 배송 고객 첫 구매 고객 재구매율 {rp['value'] * 100:.2f}%")
+        if len(st):
+            details.append(f"늦게 도착한 주문이 가장 많은 주는 {st.index[0]} ({int(st.iloc[0]['late_n']):,}건)")
     return headline, details
 
 
