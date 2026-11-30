@@ -33,8 +33,8 @@ DEFINITIONS = """\
 - 1~2점 리뷰 비율: 해당 월 배송 완료 주문 중 리뷰가 1~2점인 비율
 - 평소 범위: 최근 6개월 평균 ± 2 × 표준편차. 나쁜 쪽으로 벗어나면 '주의', 그 외는 '정상'
 - late_orders: 예상 도착일보다 늦게 도착한 주문 수 (prev 전월, value 이번 달, change 증감 건수), deliveries는 배송 완료 주문 수
-- late_change_by_state: 늦게 도착한 주문 수의 주별 증감 (change, 건)과 전체 증감 중 비중 (share_of_change_pct, %).
-  주별 증감을 모두 더하면 late_orders.change
+- late_change_by_state: 늦게 도착한 주문이 가장 많이 늘어난 주 (change, 건). 예상일 초과 도착 비율과
+  늦게 도착한 주문 수가 함께 늘어난 달에만 채워지며, 비어 있으면 주별 증가를 언급하지 않는다
 - 주문 수: 해당 월 주문 건수 / 거래액: 해당 월 상품 가격 합계 (배송비 제외, 단위 만 헤알)"""
 
 PAST_FINDINGS = """\

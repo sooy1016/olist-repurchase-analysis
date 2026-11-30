@@ -227,9 +227,12 @@ def compute(o, f, month):
                        deliv_prev=len(pre), deliv=len(cur))
     late_orders["change"] = late_orders["value"] - late_orders["prev"]
     st["change"] = st["late_n"] - st["late_n_prev"]
-    st["share"] = st["change"] / late_orders["change"] if late_orders["change"] else np.nan
-    st = st[st["n"] >= 50].sort_values("change", ascending=late_orders["change"] < 0)
-    states = st.head(5)
+    # 비율과 늦게 도착한 주문 수가 함께 늘어난 달만 주별로 나눠 본다.
+    # (주문이 늘어 건수만 늘었거나 비율이 내려간 달은 주별 증가가 비율 변화를 설명하지 못함)
+    late_orders["rate_up"] = metrics["late"]["value"] > metrics["late"]["prev"]
+    late_orders["show_states"] = late_orders["rate_up"] and late_orders["change"] > 0
+    st = st[(st["n"] >= 50) & (st["change"] > 0)].sort_values("change", ascending=False)
+    states = st.head(5) if late_orders["show_states"] else st.head(0)
 
     # 권역별 재구매율: 최근 6개월 코호트 vs 그 전 6개월 코호트 (30일 관찰이 끝난 배송 완료월)
     done = coh.index
@@ -295,8 +298,7 @@ def analysis_payload(r):
     """지표별 값, 평소 범위, 판정, 주별 증감을 정리한 요약 (dashboard/analysis.json)"""
     m = r["metrics"]
     top = [dict(state=s, region=row["region"], late_orders_prev=int(row["late_n_prev"]),
-                late_orders=int(row["late_n"]), change=int(row["change"]),
-                share_of_change_pct=None if pd.isna(row["share"]) else round(row["share"] * 100))
+                late_orders=int(row["late_n"]), change=int(row["change"]))
            for s, row in r["states"].iterrows()]
     lo = r["late_orders"]
     pct = lambda v, d=2: None if v is None or pd.isna(v) else round(v * 100, d)
@@ -342,12 +344,10 @@ def rule_comment(r):
     if not outside:
         details.append("평소 범위를 벗어난 지표 없음")
     lo = r["late_orders"]
-    if len(r["states"]) and lo["change"]:
+    if len(r["states"]):
         s = r["states"].iloc[0]
-        word = "증가" if lo["change"] > 0 else "감소"
-        details.append(f"예상일 초과 도착 주문 {lo['prev']:,}건 → {lo['value']:,}건 ({abs(lo['change']):,}건 {word}), "
-                       f"가장 많이 {'늘어난' if lo['change'] > 0 else '줄어든'} 곳은 {r['states'].index[0]}, "
-                       f"{abs(int(s['change'])):,}건 {word}")
+        details.append(f"늦게 도착한 주문 {lo['prev']:,}건 → {lo['value']:,}건 ({lo['change']:,}건 증가), "
+                       f"가장 많이 늘어난 곳은 {r['states'].index[0]}, {int(s['change']):,}건 증가")
     if "late" in warn or "low_review" in warn:
         details.append("예상일 초과 도착은 1~2점 리뷰 증가·낮은 재구매율과 관련 → 다음 달 재구매율 확인 필요")
     return headline, details

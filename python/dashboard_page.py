@@ -70,23 +70,26 @@ def _kpis(r):
 
 
 def _states(r):
-    st, lo = r["states"], r["late_orders"]
-    word = "증가" if lo["change"] >= 0 else "감소"
-    summary = (f'<div class="tsum">예상일 초과 도착 주문 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b> '
-               f'({abs(lo["change"]):,}건 {word})<span>같은 기간 배송 완료 {lo["deliv_prev"]:,}건 → {lo["deliv"]:,}건</span></div>')
-    if not len(st) or not lo["change"]:
-        return summary + "<p class='k-note'>전월과 비교할 증감이 없음</p>"
+    st, lo, lt = r["states"], r["late_orders"], r["metrics"]["late"]
+    rate = f"{lt['prev'] * 100:.1f}% → {lt['value'] * 100:.1f}%"
+    summary = (f'<div class="tsum">예상일 초과 도착 비율 <b>{rate}</b> · '
+               f'늦게 도착한 주문 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b>'
+               f'<span>같은 기간 배송 완료 주문 {lo["deliv_prev"]:,}건 → {lo["deliv"]:,}건</span></div>')
+    if not lo["show_states"] or not len(st):
+        if not lo["rate_up"]:
+            msg = "예상일 초과 도착 비율이 전월보다 낮아져 주별 비교를 생략함"
+        else:
+            msg = "비율은 올랐지만 늦게 도착한 주문 수는 늘지 않아 주별 비교를 생략함"
+        return summary + f"<p class='nostates'>{msg}</p>"
     rows = "".join(
         f"<tr><td><b>{s}</b></td><td>{x['region']}</td>"
         f"<td class='num'>{int(x['n_prev']):,} → {int(x['n']):,}</td>"
         f"<td class='num'>{int(x['late_n_prev']):,} → {int(x['late_n']):,}</td>"
-        f"<td class='num em'>{int(x['change']):+,}</td>"
-        f"<td class='num'>{'' if pd.isna(x['share']) else f'{x.share * 100:.0f}%'}</td></tr>"
+        f"<td class='num em'>{int(x['change']):,}건</td></tr>"
         for s, x in st.iterrows())
-    return f"""{summary}<table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료</th><th class='num'>늦게 도착</th>
-<th class='num'>증감</th><th class='num'>전체 {word} 중</th></tr></thead><tbody>{rows}</tbody></table>
-<p class='k-note'>전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시 · 전체 {word} 중 = 주별 증감 ÷ 전체 증감</p>"""
+    return f"""<p class='cap'>주별 증가 상위 5개 · 전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시</p>{summary}<table>
+<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료 주문</th><th class='num'>늦게 도착한 주문</th>
+<th class='num'>늘어난 지연 주문</th></tr></thead><tbody>{rows}</tbody></table>"""
 
 
 def _month_select(r, months, link_prefix):
@@ -100,7 +103,6 @@ def _month_select(r, months, link_prefix):
 def build_html(r, headline, details, source, data, echarts_url, months, link_prefix=""):
     built = datetime.now().strftime("%Y-%m-%d %H:%M")
     detail_html = "".join(f"<li>{d}</li>" for d in details)
-    src_html = f'<div class="src">{source}</div>' if source else ""
     page = TEMPLATE
     for k, v in {
         "%%ECHARTS%%": echarts_url,
@@ -108,12 +110,11 @@ def build_html(r, headline, details, source, data, echarts_url, months, link_pre
         "%%CUTOFF%%": f"{r['cutoff']:%Y-%m-%d}",
         "%%BUILT%%": built,
         "%%HEADLINE%%": headline,
-        "%%SOURCE%%": src_html,
         "%%KPIS%%": _kpis(r),
         "%%DETAILS%%": detail_html,
         "%%DETAIL_TITLE%%": "AI 해석" if source.startswith("AI") else "해석",
         "%%STATES%%": _states(r),
-        "%%TABLE_TITLE%%": "예상일 초과 도착 주문 · 주별 " + ("증가" if r["late_orders"]["change"] >= 0 else "감소") + " 상위 5개",
+        "%%TABLE_TITLE%%": "예상일 초과 도착 주문",
         "%%DATA%%": json.dumps(data, ensure_ascii=False),
     }.items():
         page = page.replace(k, v)
@@ -210,11 +211,14 @@ TEMPLATE = r"""<!DOCTYPE html>
   .num { text-align:right; font-variant-numeric:tabular-nums; }
 
   /* 하단 */
-  .defs { margin:0; padding:18px 0 16px; border-bottom:1px solid var(--rule); font-size:12px; color:var(--ink2);
-          line-height:1.6; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px 28px; }
-  .defs div b { display:block; color:var(--navy); font-size:12px; margin-bottom:1px; }
+  .defs { margin:0; padding:16px 0 14px; border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink2);
+          line-height:1.6; display:grid; grid-template-columns:170px 1fr; gap:5px 24px; }
+  .defs dt { color:var(--navy); font-weight:700; }
+  .defs dd { margin:0; }
   .tsum { font-size:13.5px; margin:12px 0 4px; }
   .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
+  .cap { font-size:12px; color:var(--ink3); margin:8px 0 0; }
+  .nostates { font-size:13.5px; color:var(--ink2); margin:14px 0 0; padding:14px 16px; background:var(--tint); }
   .bottom { background:var(--navy); color:#fff; margin-top:12px; }
   .bottom .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:14px;
                   padding-bottom:14px; font-size:12px; }
@@ -242,18 +246,18 @@ TEMPLATE = r"""<!DOCTYPE html>
 
 <div class="wrap">
 
-<section class="defs" aria-label="지표 정의">
-  <div><b>데이터</b>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 수집해 운영 환경을 시뮬레이션. 배송 완료는 도착일이 기준일 이전인지로 판단</div>
-  <div><b>평소 범위</b>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</div>
-  <div><b>거래액</b>상품 가격 합계 (배송비 제외, 취소·상품 없음 주문 제외)</div>
-  <div><b>첫 구매 고객 재구매율</b>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율 (첫 구매와 같은 날 주문 제외). 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</div>
-  <div><b>예상일 초과 도착 비율</b>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</div>
-  <div><b>1~2점 리뷰 비율</b>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</div>
-</section>
+<dl class="defs" aria-label="지표 정의">
+  <dt>데이터</dt><dd>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 수집해 운영 환경을 시뮬레이션. 배송 완료는 도착일이 기준일 이전인지로 판단</dd>
+  <dt>평소 범위</dt><dd>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</dd>
+  <dt>거래액</dt><dd>상품 가격 합계 (배송비 제외, 취소·상품 없음 주문 제외)</dd>
+  <dt>첫 구매 고객 재구매율</dt><dd>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율 (첫 구매와 같은 날 주문 제외). 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</dd>
+  <dt>예상일 초과 도착 비율</dt><dd>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</dd>
+  <dt>1~2점 리뷰 비율</dt><dd>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</dd>
+</dl>
 
 <section class="summary">
   <div class="lbl">이번 달 요약</div>
-  <div class="txt">%%HEADLINE%%%%SOURCE%%</div>
+  <div class="txt">%%HEADLINE%%</div>
 </section>
 
 <section class="kpis">%%KPIS%%</section>
@@ -268,7 +272,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div class="sec-head"><div class="ptag"><span>주별 변화</span></div><div class="line"></div></div>
   <div class="grid2">
     <div class="block"><h3>%%TABLE_TITLE%%</h3>%%STATES%%</div>
-    <div class="block"><h3>%%DETAIL_TITLE%%</h3><ul class="detail">%%DETAILS%%</ul>%%SOURCE%%</div>
+    <div class="block"><h3>%%DETAIL_TITLE%%</h3><ul class="detail">%%DETAILS%%</ul></div>
   </div>
 </section>
 
