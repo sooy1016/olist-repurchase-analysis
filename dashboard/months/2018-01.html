@@ -122,7 +122,7 @@
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="2018-03.html">2018-03</option><option value="2018-02.html">2018-02</option><option value="2018-01.html" selected>2018-01</option><option value="2017-12.html">2017-12</option><option value="2017-11.html">2017-11</option><option value="2017-10.html">2017-10</option><option value="2017-09.html">2017-09</option><option value="2017-08.html">2017-08</option><option value="2017-07.html">2017-07</option><option value="2017-06.html">2017-06</option></select></div>
-    <div class="d">데이터 기준일 2018-01-31 · 자동 생성 2026-11-30 07:16</div>
+    <div class="d">데이터 기준일 2018-01-31 · 자동 생성 2026-11-30 07:48</div>
   </div>
 </div></div>
 
@@ -139,7 +139,7 @@
 
 <section class="insight">
   <div class="lbl">이번 달 해석</div>
-  <div class="txt">주의: 예상일 초과 도착 비율 및 1~2점 리뷰 비율 상승</div>
+  <div class="txt">주의: 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 넘어 주의 필요</div>
 </section>
 
 <section class="kpis">
@@ -174,7 +174,7 @@
 
 <section class="explain">
   <div class="lbl">해석 상세</div>
-  <ul class="detail"><li>예상일 초과 도착 비율 9.43%(0.67%p 상승) → RJ주의 지연 비율이 27.1%로 크게 상승하며 전체 지표에 영향을 줌</li><li>1~2점 리뷰 비율 16.1%(2.11%p 상승) → 예상일 초과 도착 비율 상승과 함께 나타나며, 과거 분석상 재구매율 하락과 관련이 있을 가능성 확인 필요</li><li>첫 구매 고객 재구매율(2017년 12월 배송 고객 기준) 0.36%(0.61%p 하락) → 지표 범위 내에서 변동 중이며, 향후 배송 지연 개선에 따른 추이 모니터링 필요</li></ul>
+  <ul class="detail"><li>예상일 초과 도착 비율 9.43%(전월 대비 0.67%p 상승): RJ(27.1%), RS(16.1%), BA(14.9%) 주를 중심으로 지연 비율 상승이 함께 나타나 관련 상세 점검이 필요함</li><li>1~2점 리뷰 비율 16.1%(전월 대비 2.11%p 상승): 예상도착일보다 지연될 때 1~2점 리뷰 비율이 크게 높아졌던 과거 분석 결과와 관련성을 보임</li><li>첫 구매 고객 재구매율(2017년 12월 배송 고객 기준) 0.36%(전월 대비 0.61%p 감소): 평소 범위 안에서 정상 상태를 유지함</li><li>주문 수 7269건(전월 대비 28.1% 증가) 및 거래액 (만 헤알) 94.5(전월 대비 27.4% 증가): 전월 대비 거래 규모는 지속 상승함</li></ul>
 </section>
 
 <section class="block" style="margin-top:36px">
@@ -297,8 +297,8 @@ const pair = (id, x, cur, prev, curName, prevName, digits, curN, prevN, nUnit) =
     }).join('<br>');
   } },
   series:[
-    { name:curName, type:'bar', data:cur, barMaxWidth:28, barGap:'12%', itemStyle:{ color:C.navy },
-      label:{ show:true, position:'top', color:C.ink, fontSize:11.5, fontWeight:600, formatter:p => p.value==null ? '' : p.value.toFixed(digits)+'%' } },
+    { name:curName, type:'bar', data:cur, barMaxWidth:28, barGap:'25%', itemStyle:{ color:C.navy },
+      label:{ show:true, position:'top', distance:4, color:C.ink, fontSize:10, fontWeight:600, formatter:p => p.value==null ? '' : p.value.toFixed(digits)+'%' } },
     { name:prevName, type:'bar', data:prev, barMaxWidth:28, itemStyle:{ color:C.gray } }
   ]
 });

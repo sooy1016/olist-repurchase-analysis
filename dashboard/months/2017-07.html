@@ -122,7 +122,7 @@
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="2018-03.html">2018-03</option><option value="2018-02.html">2018-02</option><option value="2018-01.html">2018-01</option><option value="2017-12.html">2017-12</option><option value="2017-11.html">2017-11</option><option value="2017-10.html">2017-10</option><option value="2017-09.html">2017-09</option><option value="2017-08.html">2017-08</option><option value="2017-07.html" selected>2017-07</option><option value="2017-06.html">2017-06</option></select></div>
-    <div class="d">데이터 기준일 2017-07-31 · 자동 생성 2026-11-30 07:01</div>
+    <div class="d">데이터 기준일 2017-07-31 · 자동 생성 2026-11-30 07:42</div>
   </div>
 </div></div>
 
@@ -139,7 +139,7 @@
 
 <section class="insight">
   <div class="lbl">이번 달 해석</div>
-  <div class="txt">주문 수와 거래액이 증가한 가운데 주요 지표 모두 평소 범위 안에서 정상 유지됨</div>
+  <div class="txt">주요 지표 모두 평소 범위 안에서 정상 유지됨</div>
 </section>
 
 <section class="kpis">
@@ -174,7 +174,7 @@
 
 <section class="explain">
   <div class="lbl">해석 상세</div>
-  <ul class="detail"><li>주문 수 4026(24.1% 증가), 거래액 (만 헤알) 49.2(14.5% 증가)로 전월 대비 양호한 실적을 기록함</li><li>2017년 06월 배송 고객 기준 첫 구매 고객 재구매율 0.45%(-0.29%p), 남동부 첫 구매 고객 재구매율 0.49%로 감소했으나 평소 범위 안임</li><li>예상일 초과 도착 비율 2.6%(-0.28%p), 1~2점 리뷰 비율 9.75%(-0.55%p)로 감소하며 평소 범위 안에서 정상 상태를 유지함</li><li>전체 배송 지연은 개선되었으나 BA 주 지연 비율 7.3%(전월 3.7%), ES 주 지연 비율 7.1%(전월 3.7%)로 전월 대비 높게 나타나 추후 모니터링이 필요함</li></ul>
+  <ul class="detail"><li>주문 수 4026건(781건 증가, 24.1% 증가), 거래액 (만 헤알) 49.2(6.2 증가, 14.5% 증가)로 실적이 전월 대비 상승함.</li><li>2017년 6월 배송 고객 기준 첫 구매 고객 재구매율 0.45%(0.29%p 감소), 예상일 초과 도착 비율 2.6%(0.28%p 감소), 1~2점 리뷰 비율 9.75%(0.55%p 감소) 모두 평소 범위 안에서 정상 유지됨.</li><li>늦게 도착한 주문 수 90건(3건 감소) 중 SP(2.7%)와 RJ(2.9%)는 지연 비율이 낮아진 반면, BA(7.3%)와 ES(7.1%)는 높은 지연 비율을 보여 해당 지역의 모니터링이 필요함.</li></ul>
 </section>
 
 <section class="block" style="margin-top:36px">
@@ -297,8 +297,8 @@ const pair = (id, x, cur, prev, curName, prevName, digits, curN, prevN, nUnit) =
     }).join('<br>');
   } },
   series:[
-    { name:curName, type:'bar', data:cur, barMaxWidth:28, barGap:'12%', itemStyle:{ color:C.navy },
-      label:{ show:true, position:'top', color:C.ink, fontSize:11.5, fontWeight:600, formatter:p => p.value==null ? '' : p.value.toFixed(digits)+'%' } },
+    { name:curName, type:'bar', data:cur, barMaxWidth:28, barGap:'25%', itemStyle:{ color:C.navy },
+      label:{ show:true, position:'top', distance:4, color:C.ink, fontSize:10, fontWeight:600, formatter:p => p.value==null ? '' : p.value.toFixed(digits)+'%' } },
     { name:prevName, type:'bar', data:prev, barMaxWidth:28, itemStyle:{ color:C.gray } }
   ]
 });
