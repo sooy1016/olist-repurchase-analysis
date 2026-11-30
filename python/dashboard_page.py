@@ -279,7 +279,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <section class="block" style="margin-top:36px">
   <h3>첫 구매 고객 재구매율 추이</h3>
   <div id="c-rep" class="chart tall"></div>
-  <p class="note">기준: 배송 완료월 · 배송 후 30일 이내 재구매 · 평소 범위는 전국 기준</p>
+  <p class="note">기준: 배송 후 30일 이내 재구매 · 평소 범위는 전국 기준</p>
 </section>
 
 <section class="sec">
@@ -294,7 +294,6 @@ TEMPLATE = r"""<!DOCTYPE html>
     <div class="block"><h3>예상일 초과 도착 비율</h3><div id="c-late" class="chart"></div></div>
     <div class="block"><h3>1~2점 리뷰 비율</h3><div id="c-low" class="chart"></div></div>
   </div>
-  <p class="note">기준: 배송 완료월</p>
 </section>
 
 <section class="sec">
@@ -312,13 +311,13 @@ TEMPLATE = r"""<!DOCTYPE html>
       <p class="note">기준: 배송 완료월 · 늦게 도착한 주문의 불만이 평소보다 커졌는지 확인</p></div>
     <div class="block"><h3>주문 이후 퍼널</h3>
       <div id="c-funnel" class="chart"></div>
-      <p class="note">기준: 전월 주문 · 이번 달 주문은 아직 배송 중인 주문이 많아 한 달 전 주문으로 비교</p></div>
+      <p class="note">기준: 전월 주문 · 막대는 주문 대비 비율 · 이번 달 주문은 아직 배송 중인 주문이 많아 한 달 전 주문으로 비교</p></div>
   </div>
   <div class="grid2" style="margin-top:28px">
     <div class="block"><h3>월별 주문 수</h3><div id="c-orders" class="chart"></div></div>
-    <div class="block"><h3>월별 거래액 (만 헤알)</h3><div id="c-gmv" class="chart"></div></div>
+    <div class="block"><h3>월별 거래액</h3><div id="c-gmv" class="chart"></div></div>
   </div>
-  <p class="note">기준: 주문월 · 거래액은 배송비 제외 · 마지막 막대가 기준월</p>
+  <p class="note">기준: 거래액은 배송비 제외 · 마지막 막대가 기준월</p>
 </section>
 
 </div>
@@ -338,7 +337,7 @@ function mk(id, opt) {
   const c = echarts.init(document.getElementById(id), null, { renderer:'svg' });
   c.setOption(Object.assign({
     textStyle:{ fontFamily:FONT, color:C.ink2 }, animationDuration:500,
-    grid:{ left:4, right:14, top:40, bottom:6, containLabel:true },
+    grid:{ left:4, right:14, top:58, bottom:30, containLabel:true },
     tooltip:{ trigger:'axis', backgroundColor:'#fff', borderColor:C.navy, borderWidth:1, borderRadius:0,
               textStyle:{ color:C.ink, fontSize:12 }, axisPointer:{ type:'line', lineStyle:{ color:'#9AA6B8' } } },
   }, opt));
@@ -346,9 +345,13 @@ function mk(id, opt) {
 }
 const legend = (data) => ({ data, left:0, top:0, icon:'rect', itemWidth:12, itemHeight:4, itemGap:16,
                             textStyle:{ color:C.ink2, fontSize:12 } });
-const xCat = (data, extra={}) => Object.assign({ type:'category', data, boundaryGap:true,
+const axName = { color:C.ink2, fontSize:11.5, fontWeight:600 };
+// 축 이름: x축은 축 아래 가운데, y축은 축 위 왼쪽 (단위 포함)
+const xCat = (data, name, extra={}) => Object.assign({ type:'category', data, boundaryGap:true,
+  name, nameLocation:'middle', nameGap:28, nameTextStyle:axName,
   axisLine:{ lineStyle:{ color:C.ink } }, axisTick:{ show:false }, axisLabel:{ color:C.ink3, fontSize:11 } }, extra);
-const yVal = (fmt) => ({ type:'value', splitLine:{ lineStyle:{ color:C.grid } },
+const yVal = (fmt, name) => ({ type:'value', splitLine:{ lineStyle:{ color:C.grid } },
+  name, nameLocation:'end', nameGap:14, nameTextStyle:Object.assign({ align:'left' }, axName),
   axisLabel:{ color:C.ink3, fontSize:11, formatter:fmt } });
 const lineS = (name, data, color, w=2) => ({ name, type:'line', data, symbol:'circle', symbolSize:6, connectNulls:false,
   lineStyle:{ width:w, color }, itemStyle:{ color, borderColor:'#fff', borderWidth:1.5 } });
@@ -367,7 +370,7 @@ const rangeTip = (s, d) => i => (s.lo[i]!=null ? `<br><span style="color:#8792A2
 
 mk('c-rep', {
   legend:legend(['전국','남동부','평소 범위']),
-  xAxis:xCat(D.rep.x), yAxis:yVal('{value}%'),
+  xAxis:xCat(D.rep.x, '배송 완료월'), yAxis:yVal('{value}%', '재구매율 (%)'),
   tooltip:{ trigger:'axis', formatter:pctTip(2, rangeTip(D.rep, 2)) },
   series:[...bandS(D.rep.lo, D.rep.hi), lineS('전국', D.rep.all, C.navy, 2.4), lineS('남동부', D.rep.se, C.sky)]
 });
@@ -376,16 +379,17 @@ for (const [id, key, name] of [['c-late','late','예상일 초과 도착 비율'
   const s = D[key];
   mk(id, {
     legend:legend([name,'평소 범위']),
-    xAxis:xCat(s.x), yAxis:yVal('{value}%'),
+    xAxis:xCat(s.x, '배송 완료월'), yAxis:yVal('{value}%', '비율 (%)'),
     tooltip:{ trigger:'axis', formatter:pctTip(1, rangeTip(s, 1)) },
     series:[...bandS(s.lo, s.hi), lineS(name, s.y, C.navy, 2.4)]
   });
 }
 
-const pair = (id, x, cur, prev, curName, prevName, digits, curN, prevN, nUnit) => mk(id, {
+const pair = (id, x, cur, prev, curName, prevName, digits, curN, prevN, nUnit, xName, yName, xGap=28) => mk(id, {
   legend:Object.assign(legend([curName, prevName]), { itemHeight:8 }),
-  xAxis:xCat(x, { axisLabel:{ color:C.ink2, fontSize:11.5, interval:0, lineHeight:15, formatter:v => v.replace(' ', '\n') } }),
-  yAxis:yVal('{value}%'),
+  grid:{ left:4, right:14, top:58, bottom:xGap + 4, containLabel:true },
+  xAxis:xCat(x, xName, { nameGap:xGap, axisLabel:{ color:C.ink2, fontSize:11.5, interval:0, lineHeight:15, formatter:v => v.replace(' ', '\n') } }),
+  yAxis:yVal('{value}%', yName),
   tooltip:{ trigger:'axis', axisPointer:{ type:'shadow', shadowStyle:{ color:'rgba(0,57,132,0.05)' } }, formatter:ps => {
     const i = ps[0].dataIndex;
     return `<b>${ps[0].name}</b><br>` + ps.filter(p=>p.value!=null).map(p => {
@@ -401,9 +405,10 @@ const pair = (id, x, cur, prev, curName, prevName, digits, curN, prevN, nUnit) =
 });
 
 pair('c-region', D.region.x, D.region.recent, D.region.before,
-     D.region.recent_label, D.region.before_label, 2, D.region.recent_n, D.region.before_n, '명');
+     D.region.recent_label, D.region.before_label, 2, D.region.recent_n, D.region.before_n, '명', '권역', '재구매율 (%)');
 pair('c-band', D.band.x, D.band.cur, D.band.prev,
-     `이번 달 (${D.band.cur_label})`, D.band.prev_label, 1, D.band.cur_n, D.band.prev_n, '건');
+     `이번 달 (${D.band.cur_label})`, D.band.prev_label, 1, D.band.cur_n, D.band.prev_n, '건',
+     '예상 도착일 대비 도착 시점', '1~2점 리뷰 비율 (%)', 44);
 
 mk('c-funnel', {
   legend:Object.assign(legend([`${D.funnel.cur_label} 주문`, `직전 3개월 평균 (${D.funnel.base_label})`]), { itemHeight:8 }),
@@ -424,11 +429,11 @@ mk('c-funnel', {
   ]
 });
 
-for (const [id, key, unit] of [['c-orders','orders','건'], ['c-gmv','gmv','만 헤알']]) {
+for (const [id, key, unit, yName] of [['c-orders','orders','건','주문 수 (건)'], ['c-gmv','gmv','만 헤알','거래액 (만 헤알)']]) {
   const ys = D.monthly[key], last = ys.length - 1;
   mk(id, {
-    grid:{ left:4, right:14, top:16, bottom:6, containLabel:true },
-    xAxis:xCat(D.monthly.x), yAxis:yVal(v => v.toLocaleString()),
+    grid:{ left:4, right:14, top:34, bottom:30, containLabel:true },
+    xAxis:xCat(D.monthly.x, '주문월'), yAxis:yVal(v => v.toLocaleString(), yName),
     tooltip:{ trigger:'axis', axisPointer:{ type:'shadow', shadowStyle:{ color:'rgba(0,57,132,0.05)' } },
               formatter:ps => `<b>${ps[0].name}</b><br>${ps[0].value.toLocaleString()}${unit}` },
     series:[{ type:'bar', data:ys.map((v,i)=>({ value:v, itemStyle:{ color: i===last ? C.navy : C.gray } })), barMaxWidth:20 }]
