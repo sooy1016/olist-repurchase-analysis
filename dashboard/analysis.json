@@ -58,40 +58,35 @@
       "region": "남동부",
       "late_orders_prev": 98,
       "late_orders": 246,
-      "change": 148,
-      "share_of_change_pct": 26
+      "change": 148
     },
     {
       "state": "RJ",
       "region": "남동부",
       "late_orders_prev": 91,
       "late_orders": 224,
-      "change": 133,
-      "share_of_change_pct": 23
+      "change": 133
     },
     {
       "state": "MG",
       "region": "남동부",
       "late_orders_prev": 20,
       "late_orders": 84,
-      "change": 64,
-      "share_of_change_pct": 11
+      "change": 64
     },
     {
       "state": "SC",
       "region": "남부",
       "late_orders_prev": 21,
       "late_orders": 68,
-      "change": 47,
-      "share_of_change_pct": 8
+      "change": 47
     },
     {
       "state": "PR",
       "region": "남부",
       "late_orders_prev": 7,
       "late_orders": 39,
-      "change": 32,
-      "share_of_change_pct": 6
+      "change": 32
     }
   ],
   "orders": {
@@ -107,12 +102,13 @@
     "change_pct": 17.1
   },
   "comment": {
-    "headline": "주의: 2018년 3월 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 초과함.",
+    "headline": "주의: 예상일 초과 도착 비율 및 1~2점 리뷰 비율이 평소 범위를 벗어나 상승함",
     "details": [
-      "2018년 3월 예상일 초과 도착 비율은 13.16%(7.64%p 상승), 1~2점 리뷰 비율은 17.95%(4.61%p 상승)로 주의 판정을 받음.",
-      "예상일 초과 도착 주문 수 증가분(575건 증가) 중 SP(148건 증가, 26%), RJ(133건 증가, 23%), MG(64건 증가, 11%) 등 남동부 지역의 비중이 높게 나타남.",
-      "과거 분석상 예상일 초과 도착 및 1~2점 리뷰 비율 상승은 낮은 재구매율과 관련이 있었으나, 2018년 2월 배송 고객 기준 첫 구매 고객 재구매율은 0.39%로 평소 범위 안임."
+      "예상일 초과 도착 비율이 13.16%로 전월 대비 7.64%p 상승했으며, 1~2점 리뷰 비율 또한 17.95%로 4.61%p 증가함",
+      "예상일 초과 도착 주문 수는 898건으로 전월 대비 575건 증가했으며, 특히 SP(148건 증가), RJ(133건 증가), MG(64건 증가) 등 남동부 지역을 중심으로 지연이 집중됨",
+      "2018-02 배송 고객 기준 첫 구매 고객 재구매율은 0.39%로 전월 대비 0.05%p 변동했으나 평소 범위 내에 머무름",
+      "과거 데이터 분석 결과, 예상일 초과 도착과 1~2점 리뷰 비율 상승은 재구매율 하락과 관련성이 있는 것으로 확인됨"
     ],
-    "source": "AI 요약 · 수치 검증 완료 (gemini-3.5-flash)"
+    "source": "AI 요약 · 수치 검증 완료 (gemini-3.1-flash-lite)"
   }
 }

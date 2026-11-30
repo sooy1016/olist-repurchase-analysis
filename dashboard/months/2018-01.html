@@ -88,11 +88,14 @@
   .num { text-align:right; font-variant-numeric:tabular-nums; }
 
   /* 하단 */
-  .defs { margin:0; padding:18px 0 16px; border-bottom:1px solid var(--rule); font-size:12px; color:var(--ink2);
-          line-height:1.6; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px 28px; }
-  .defs div b { display:block; color:var(--navy); font-size:12px; margin-bottom:1px; }
+  .defs { margin:0; padding:16px 0 14px; border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink2);
+          line-height:1.6; display:grid; grid-template-columns:170px 1fr; gap:5px 24px; }
+  .defs dt { color:var(--navy); font-weight:700; }
+  .defs dd { margin:0; }
   .tsum { font-size:13.5px; margin:12px 0 4px; }
   .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
+  .cap { font-size:12px; color:var(--ink3); margin:8px 0 0; }
+  .nostates { font-size:13.5px; color:var(--ink2); margin:14px 0 0; padding:14px 16px; background:var(--tint); }
   .bottom { background:var(--navy); color:#fff; margin-top:12px; }
   .bottom .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:14px;
                   padding-bottom:14px; font-size:12px; }
@@ -114,24 +117,24 @@
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="2018-03.html">2018-03</option><option value="2018-02.html">2018-02</option><option value="2018-01.html" selected>2018-01</option><option value="2017-12.html">2017-12</option><option value="2017-11.html">2017-11</option><option value="2017-10.html">2017-10</option><option value="2017-09.html">2017-09</option><option value="2017-08.html">2017-08</option><option value="2017-07.html">2017-07</option><option value="2017-06.html">2017-06</option></select></div>
-    <div class="d">데이터 기준일 2018-01-31 · 자동 생성 2026-11-30 05:28</div>
+    <div class="d">데이터 기준일 2018-01-31 · 자동 생성 2026-11-30 06:04</div>
   </div>
 </div></div>
 
 <div class="wrap">
 
-<section class="defs" aria-label="지표 정의">
-  <div><b>데이터</b>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 수집해 운영 환경을 시뮬레이션. 배송 완료는 도착일이 기준일 이전인지로 판단</div>
-  <div><b>평소 범위</b>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</div>
-  <div><b>거래액</b>상품 가격 합계 (배송비 제외, 취소·상품 없음 주문 제외)</div>
-  <div><b>첫 구매 고객 재구매율</b>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율 (첫 구매와 같은 날 주문 제외). 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</div>
-  <div><b>예상일 초과 도착 비율</b>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</div>
-  <div><b>1~2점 리뷰 비율</b>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</div>
-</section>
+<dl class="defs" aria-label="지표 정의">
+  <dt>데이터</dt><dd>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 수집해 운영 환경을 시뮬레이션. 배송 완료는 도착일이 기준일 이전인지로 판단</dd>
+  <dt>평소 범위</dt><dd>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</dd>
+  <dt>거래액</dt><dd>상품 가격 합계 (배송비 제외, 취소·상품 없음 주문 제외)</dd>
+  <dt>첫 구매 고객 재구매율</dt><dd>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율 (첫 구매와 같은 날 주문 제외). 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</dd>
+  <dt>예상일 초과 도착 비율</dt><dd>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</dd>
+  <dt>1~2점 리뷰 비율</dt><dd>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</dd>
+</dl>
 
 <section class="summary">
   <div class="lbl">이번 달 요약</div>
-  <div class="txt">주의: 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 상회함.<div class="src">AI 요약 · 수치 검증 완료 (gemini-3.5-flash)</div></div>
+  <div class="txt">주의: 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 상회하여 주의 필요함.</div>
 </section>
 
 <section class="kpis">
@@ -173,11 +176,8 @@
 <section class="sec">
   <div class="sec-head"><div class="ptag"><span>주별 변화</span></div><div class="line"></div></div>
   <div class="grid2">
-    <div class="block"><h3>예상일 초과 도착 주문 · 주별 감소 상위 5개</h3><div class="tsum">예상일 초과 도착 주문 <b>631건 → 622건</b> (9건 감소)<span>같은 기간 배송 완료 7,205건 → 6,597건</span></div><table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료</th><th class='num'>늦게 도착</th>
-<th class='num'>증감</th><th class='num'>전체 감소 중</th></tr></thead><tbody><tr><td><b>SP</b></td><td>남동부</td><td class='num'>3,075 → 2,610</td><td class='num'>165 → 88</td><td class='num em'>-77</td><td class='num'>856%</td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>1,003 → 772</td><td class='num'>58 → 29</td><td class='num em'>-29</td><td class='num'>322%</td></tr><tr><td><b>ES</b></td><td>남동부</td><td class='num'>149 → 140</td><td class='num'>28 → 12</td><td class='num em'>-16</td><td class='num'>178%</td></tr><tr><td><b>PR</b></td><td>남부</td><td class='num'>357 → 330</td><td class='num'>26 → 16</td><td class='num em'>-10</td><td class='num'>111%</td></tr><tr><td><b>CE</b></td><td>북동부</td><td class='num'>94 → 99</td><td class='num'>20 → 11</td><td class='num em'>-9</td><td class='num'>100%</td></tr></tbody></table>
-<p class='k-note'>전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시 · 전체 감소 중 = 주별 증감 ÷ 전체 증감</p></div>
-    <div class="block"><h3>AI 해석</h3><ul class="detail"><li>예상일 초과 도착 비율이 9.43%(0.67%p 상승), 1~2점 리뷰 비율이 16.1%(2.11%p 상승)로 평소 범위를 벗어나 주의 단계에 진입함.</li><li>예상일 초과 도착 주문 수는 SP 77건 감소, MG 29건 감소, ES 16건 감소 등 주로 남동부 지역에서 감소함.</li><li>과거 분석에 따르면 예상일 초과 도착과 1~2점 리뷰 증가는 낮은 재구매율과 함께 나타났으나, 2017년 12월 배송 고객 기준 첫 구매 고객 재구매율은 0.36%로 평소 범위 안임.</li></ul><div class="src">AI 요약 · 수치 검증 완료 (gemini-3.5-flash)</div></div>
+    <div class="block"><h3>예상일 초과 도착 주문</h3><div class="tsum">예상일 초과 도착 비율 <b>8.8% → 9.4%</b> · 늦게 도착한 주문 <b>631건 → 622건</b><span>같은 기간 배송 완료 주문 7,205건 → 6,597건</span></div><p class='nostates'>비율은 올랐지만 늦게 도착한 주문 수는 늘지 않아 주별 비교를 생략함</p></div>
+    <div class="block"><h3>AI 해석</h3><ul class="detail"><li>2018년 1월 주문 수(28.1% 증가)와 거래액 (만 헤알)(27.4% 증가)이 늘어났으나, 예상일 초과 도착 비율(9.43%)과 1~2점 리뷰 비율(16.1%)이 평소 범위를 넘어 주의 상태로 전환됨.</li><li>2017년 12월 배송 고객 기준 첫 구매 고객 재구매율은 0.36%로 평소 범위 안의 정상 상태를 유지함.</li><li>과거 분석에서 예상일 초과 도착 및 1~2점 리뷰 발생은 낮은 첫 구매 고객 재구매율과 함께 나타난 바 있어 지표 추적 필요함.</li></ul></div>
   </div>
 </section>
 

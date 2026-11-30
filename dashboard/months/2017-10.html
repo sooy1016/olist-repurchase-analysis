@@ -88,11 +88,14 @@
   .num { text-align:right; font-variant-numeric:tabular-nums; }
 
   /* 하단 */
-  .defs { margin:0; padding:18px 0 16px; border-bottom:1px solid var(--rule); font-size:12px; color:var(--ink2);
-          line-height:1.6; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px 28px; }
-  .defs div b { display:block; color:var(--navy); font-size:12px; margin-bottom:1px; }
+  .defs { margin:0; padding:16px 0 14px; border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink2);
+          line-height:1.6; display:grid; grid-template-columns:170px 1fr; gap:5px 24px; }
+  .defs dt { color:var(--navy); font-weight:700; }
+  .defs dd { margin:0; }
   .tsum { font-size:13.5px; margin:12px 0 4px; }
   .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
+  .cap { font-size:12px; color:var(--ink3); margin:8px 0 0; }
+  .nostates { font-size:13.5px; color:var(--ink2); margin:14px 0 0; padding:14px 16px; background:var(--tint); }
   .bottom { background:var(--navy); color:#fff; margin-top:12px; }
   .bottom .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:14px;
                   padding-bottom:14px; font-size:12px; }
@@ -114,24 +117,24 @@
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="2018-03.html">2018-03</option><option value="2018-02.html">2018-02</option><option value="2018-01.html">2018-01</option><option value="2017-12.html">2017-12</option><option value="2017-11.html">2017-11</option><option value="2017-10.html" selected>2017-10</option><option value="2017-09.html">2017-09</option><option value="2017-08.html">2017-08</option><option value="2017-07.html">2017-07</option><option value="2017-06.html">2017-06</option></select></div>
-    <div class="d">데이터 기준일 2017-10-31 · 자동 생성 2026-11-30 05:27</div>
+    <div class="d">데이터 기준일 2017-10-31 · 자동 생성 2026-11-30 06:03</div>
   </div>
 </div></div>
 
 <div class="wrap">
 
-<section class="defs" aria-label="지표 정의">
-  <div><b>데이터</b>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 수집해 운영 환경을 시뮬레이션. 배송 완료는 도착일이 기준일 이전인지로 판단</div>
-  <div><b>평소 범위</b>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</div>
-  <div><b>거래액</b>상품 가격 합계 (배송비 제외, 취소·상품 없음 주문 제외)</div>
-  <div><b>첫 구매 고객 재구매율</b>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율 (첫 구매와 같은 날 주문 제외). 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</div>
-  <div><b>예상일 초과 도착 비율</b>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</div>
-  <div><b>1~2점 리뷰 비율</b>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</div>
-</section>
+<dl class="defs" aria-label="지표 정의">
+  <dt>데이터</dt><dd>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 수집해 운영 환경을 시뮬레이션. 배송 완료는 도착일이 기준일 이전인지로 판단</dd>
+  <dt>평소 범위</dt><dd>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</dd>
+  <dt>거래액</dt><dd>상품 가격 합계 (배송비 제외, 취소·상품 없음 주문 제외)</dd>
+  <dt>첫 구매 고객 재구매율</dt><dd>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율 (첫 구매와 같은 날 주문 제외). 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</dd>
+  <dt>예상일 초과 도착 비율</dt><dd>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</dd>
+  <dt>1~2점 리뷰 비율</dt><dd>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</dd>
+</dl>
 
 <section class="summary">
   <div class="lbl">이번 달 요약</div>
-  <div class="txt">2017년 10월 주요 지표는 모두 정상 범위 안을 유지하며 주문 수와 거래액이 증가함<div class="src">AI 요약 · 수치 검증 완료 (gemini-3.5-flash)</div></div>
+  <div class="txt">2017년 10월 주문 수와 거래액이 증가하고 주요 지표가 모두 정상 범위를 유지함.</div>
 </section>
 
 <section class="kpis">
@@ -173,11 +176,10 @@
 <section class="sec">
   <div class="sec-head"><div class="ptag"><span>주별 변화</span></div><div class="line"></div></div>
   <div class="grid2">
-    <div class="block"><h3>예상일 초과 도착 주문 · 주별 증가 상위 5개</h3><div class="tsum">예상일 초과 도착 주문 <b>154건 → 183건</b> (29건 증가)<span>같은 기간 배송 완료 3,965건 → 4,494건</span></div><table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료</th><th class='num'>늦게 도착</th>
-<th class='num'>증감</th><th class='num'>전체 증가 중</th></tr></thead><tbody><tr><td><b>BA</b></td><td>북동부</td><td class='num'>141 → 181</td><td class='num'>9 → 29</td><td class='num em'>+20</td><td class='num'>69%</td></tr><tr><td><b>SP</b></td><td>남동부</td><td class='num'>1,500 → 1,743</td><td class='num'>34 → 52</td><td class='num em'>+18</td><td class='num'>62%</td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>531 → 644</td><td class='num'>15 → 30</td><td class='num em'>+15</td><td class='num'>52%</td></tr><tr><td><b>DF</b></td><td>중서부</td><td class='num'>83 → 91</td><td class='num'>1 → 7</td><td class='num em'>+6</td><td class='num'>21%</td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>145 → 168</td><td class='num'>6 → 9</td><td class='num em'>+3</td><td class='num'>10%</td></tr></tbody></table>
-<p class='k-note'>전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시 · 전체 증가 중 = 주별 증감 ÷ 전체 증감</p></div>
-    <div class="block"><h3>AI 해석</h3><ul class="detail"><li>2017년 10월 주문 수 4631건(전월 대비 8.1% 증가)과 거래액 (만 헤알) 66.0(전월 대비 6.3% 증가)을 기록하였으며, 예상일 초과 도착 비율(4.07%) 및 1~2점 리뷰 비율(10.51%) 등 지표는 평소 범위 안에서 관리됨.</li><li>예상일 초과 도착 주문 수는 전월 대비 29건 증가하였으며, 주요 발생 지역은 BA주(20건 증가, 비중 69%), SP주(18건 증가, 비중 62%), RJ주(15건 증가, 비중 52%) 순으로 함께 나타남.</li><li>2017년 9월 배송 고객 기준 첫 구매 고객 재구매율은 0.78%로 정상 범위를 유지함. 과거 분석상 배송 지연 및 1~2점 리뷰 발생은 재구매율 낮아짐과 관련이 관측되었으므로 해당 지역 배송 모니터링이 필요함.</li></ul><div class="src">AI 요약 · 수치 검증 완료 (gemini-3.5-flash)</div></div>
+    <div class="block"><h3>예상일 초과 도착 주문</h3><p class='cap'>주별 증가 상위 5개 · 전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시</p><div class="tsum">예상일 초과 도착 비율 <b>3.9% → 4.1%</b> · 늦게 도착한 주문 <b>154건 → 183건</b><span>같은 기간 배송 완료 주문 3,965건 → 4,494건</span></div><table>
+<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료 주문</th><th class='num'>늦게 도착한 주문</th>
+<th class='num'>늘어난 지연 주문</th></tr></thead><tbody><tr><td><b>BA</b></td><td>북동부</td><td class='num'>141 → 181</td><td class='num'>9 → 29</td><td class='num em'>20건</td></tr><tr><td><b>SP</b></td><td>남동부</td><td class='num'>1,500 → 1,743</td><td class='num'>34 → 52</td><td class='num em'>18건</td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>531 → 644</td><td class='num'>15 → 30</td><td class='num em'>15건</td></tr><tr><td><b>DF</b></td><td>중서부</td><td class='num'>83 → 91</td><td class='num'>1 → 7</td><td class='num em'>6건</td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>145 → 168</td><td class='num'>6 → 9</td><td class='num em'>3건</td></tr></tbody></table></div>
+    <div class="block"><h3>AI 해석</h3><ul class="detail"><li>2017년 10월 주문 수(4631건, 8.1% 증가)와 거래액 (만 헤알)(66.0, 6.3% 증가)이 상승하였으며, 첫 구매 고객 재구매율, 예상일 초과 도착 비율, 1~2점 리뷰 비율 모두 정상 범위 안에서 변동함.</li><li>예상일 초과 도착 주문 수(183건)가 전월 대비 29건 증가하였으며, 주별로는 BA(북동부) 20건 증가, SP(남동부) 18건 증가 순으로 지연 주문이 크게 늘어남.</li><li>2017년 9월 배송 고객 기준 첫 구매 고객 재구매율은 0.78%로 전월 대비 0.23%p 상승함. 첫 구매 배송 기간 및 1~2점 리뷰 수치가 재구매율 감소와 관련이 있는 만큼 배송지연 관리가 필요함.</li></ul></div>
   </div>
 </section>
 
