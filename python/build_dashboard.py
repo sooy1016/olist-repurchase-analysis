@@ -309,14 +309,18 @@ def analysis_payload(r):
         repurchase_detail=dict(cohort=m["repurchase"]["cohort"], customers=m["repurchase"]["n"],
                                southeast=dict(name="남동부 첫 구매 고객 재구매율",
                                               value_pct=pct(m["repurchase"]["se"]),
-                                              prev_pct=pct(m["repurchase"]["se_prev"]))),
+                                              prev_pct=pct(m["repurchase"]["se_prev"]),
+                                              change_pp=pct(m["repurchase"]["se"] - m["repurchase"]["se_prev"]))),
         late_orders=dict(name="늦게 도착한 주문 수", prev=lo["prev"], value=lo["value"],
+                         change=lo["value"] - lo["prev"],
                          deliveries_prev=lo["deliv_prev"], deliveries=lo["deliv"]),
         late_orders_by_state=top,
         orders=dict(name="주문 수", value=m["orders"]["value"], prev=m["orders"]["prev"],
+                    change=m["orders"]["value"] - m["orders"]["prev"],
                     change_pct=round((m["orders"]["value"] / m["orders"]["prev"] - 1) * 100, 1)),
         sales=dict(name="거래액 (만 헤알)", value=round(m["gmv"]["value"] / 10000, 1),
                    prev=round(m["gmv"]["prev"] / 10000, 1),
+                   change=round((m["gmv"]["value"] - m["gmv"]["prev"]) / 10000, 1),
                    change_pct=round((m["gmv"]["value"] / m["gmv"]["prev"] - 1) * 100, 1)),
     )
 
@@ -452,7 +456,7 @@ def main():
         ai = None
         if need_ai and not args.no_ai:
             if args.backfill:
-                time.sleep(5)               # 여러 달을 연달아 요청하므로 간격을 둠 (무료 요금제 분당 요청 수 제한)
+                time.sleep(20)              # 여러 달을 연달아 요청하므로 간격을 둠 (무료 요금제 분당 요청 수 제한)
             ai = ai_comment.generate(payload)
             if ai:
                 headline, details, source = ai

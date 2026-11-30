@@ -32,10 +32,10 @@ DEFINITIONS = """\
 - 예상일 초과 도착 비율: 해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율
 - 1~2점 리뷰 비율: 해당 월 배송 완료 주문 중 리뷰가 1~2점인 비율
 - 평소 범위: 최근 6개월 평균 ± 2 × 표준편차. 나쁜 쪽으로 벗어나면 '주의', 그 외는 '정상'
-- repurchase_detail.southeast: 남동부 첫 구매 고객 재구매율 (전국 재구매율과 같은 cohort 달 기준)
-- late_orders: 예상 도착일보다 늦게 도착한 주문 수 (prev 전월, value 이번 달), deliveries는 배송 완료 주문 수
+- repurchase_detail.southeast: 남동부 첫 구매 고객 재구매율 (전국 재구매율과 같은 cohort 달 기준, change_pp는 전월 대비 변화)
+- late_orders: 예상 도착일보다 늦게 도착한 주문 수 (prev 전월, value 이번 달, change 증감 건수), deliveries는 배송 완료 주문 수
 - late_orders_by_state: 이번 달 늦게 도착한 주문이 많은 주 상위 5개 (건수와 지연 비율, 전월 값 포함)
-- 주문 수: 해당 월 주문 건수 / 거래액: 해당 월 상품 가격 합계 (배송비 제외, 단위 만 헤알)"""
+- 주문 수: 해당 월 주문 건수 / 거래액: 해당 월 상품 가격 합계 (배송비 제외, 단위 만 헤알). change는 전월 대비 증감, change_pct는 증감률"""
 
 PAST_FINDINGS = """\
 - 예상 도착일보다 늦게 도착하면 1~2점 리뷰 비율이 크게 높아졌다
@@ -65,7 +65,7 @@ def build_prompt(payload):
      다음에 무엇을 확인할지 중 하나 이상을 쓴다.
    - 순서는 status가 '주의'인 지표부터. 평소 범위 안의 작은 변화에는 의미를 부여하지 않는다.
    - status가 '주의'인 지표가 없으면 지표끼리 관련성을 말하지 않고, 주요 값과 지연이 많은 주만 정리한다.
-3. 숫자는 JSON에 있는 값만 그대로 쓴다. 새로 계산하거나 반올림을 바꾸지 않는다. 퍼센트는 % 또는 %p를 붙인다.
+3. 숫자는 JSON에 있는 값만 그대로 쓴다. 차이·증감도 직접 계산하지 말고 JSON의 change, change_pp, change_pct 값을 쓴다. 반올림을 바꾸지 않는다. 퍼센트는 % 또는 %p를 붙인다.
 4. 원인을 단정하지 않는다. '때문', '원인', '탓', '인해' 같은 표현 대신 '관련', '함께 나타남'을 쓴다.
 5. 문장은 '~임', '~함', '~필요' 같은 개조식으로 끝낸다. 담당 부서나 담당자는 지정하지 않는다.
 6. '첫 구매 고객 재구매율'을 말할 때는 '2017년 12월 배송 고객 기준'처럼 repurchase_detail.cohort 달을 함께 쓴다. 기준월의 재구매율처럼 쓰지 않는다.
@@ -104,6 +104,14 @@ def _numbers_in(obj):
     if isinstance(obj, list):
         return [n for v in obj for n in _numbers_in(v)]
     return []
+
+
+def _data_numbers(payload):
+    """입력 JSON에 실제로 있는 값 (소수 둘째·첫째 자리 반올림까지만 허용, 정수 반올림과 정의용 고정 숫자는 제외)"""
+    out = set()
+    for n in _numbers_in(payload):
+        out.update({round(abs(n), 2), round(abs(n), 1)})
+    return out
 
 
 def allowed_numbers(payload):
@@ -152,10 +160,12 @@ def validate(result, payload):
         return False, "결론 줄의 '주의' 표시가 판정 결과와 다름"
 
     allowed = allowed_numbers(payload)
-    for n in re.findall(r"\d+(?:\.\d+)?", text.replace(",", "")):
+    data_only = _data_numbers(payload)
+    for n, unit in re.findall(r"(\d+(?:\.\d+)?)\s*(%p|%)?", text.replace(",", "")):
         v = float(n)
-        if not any(abs(v - a) < 0.005 for a in allowed):
-            return False, f"입력에 없는 숫자 사용: {n}"
+        pool = data_only if unit else allowed     # %·%p가 붙은 숫자는 데이터 값과만 맞춰 봄 (예: '12%p'는 12개월의 12로 통과시키지 않음)
+        if not any(abs(v - a) < 0.005 for a in pool):
+            return False, f"입력에 없는 숫자 사용: {n}{unit}"
     return True, ""
 
 
