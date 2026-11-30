@@ -24,7 +24,13 @@
   .top .sub { font-size:13px; opacity:.78; margin-top:6px; }
   .asof { text-align:right; }
   .asof .m { font-size:30px; font-weight:700; letter-spacing:-0.02em; line-height:1; }
-  .asof .m span { font-size:12px; font-weight:500; opacity:.7; margin-right:8px; letter-spacing:0; }
+  .asof .m span { font-size:12px; font-weight:500; opacity:.7; margin-right:10px; letter-spacing:0; }
+  .asof select { font:inherit; font-size:28px; font-weight:700; color:#fff; background:transparent; border:0;
+                 border-bottom:2px solid rgba(255,255,255,.55); padding:0 26px 2px 0; cursor:pointer; appearance:none;
+                 background-image:linear-gradient(45deg,transparent 50%,#fff 50%),linear-gradient(135deg,#fff 50%,transparent 50%);
+                 background-position:calc(100% - 12px) 55%, calc(100% - 6px) 55%; background-size:6px 6px; background-repeat:no-repeat; }
+  .asof select:focus { outline:2px solid #fff; outline-offset:3px; }
+  .asof option { color:#121826; font-size:15px; font-weight:500; }
   .asof .d { font-size:12px; opacity:.7; margin-top:8px; line-height:1.6; }
 
   /* 이번 달 요약 */
@@ -82,10 +88,11 @@
   .num { text-align:right; font-variant-numeric:tabular-nums; }
 
   /* 하단 */
-  .defs { margin-top:52px; padding:22px 0; border-top:1px solid var(--rule); font-size:12px; color:var(--ink2);
-          line-height:1.75; display:grid; grid-template-columns:150px 1fr; gap:6px 24px; }
-  .defs dt { font-weight:700; color:var(--navy); }
-  .defs dd { margin:0; }
+  .defs { margin:0; padding:18px 0 16px; border-bottom:1px solid var(--rule); font-size:12px; color:var(--ink2);
+          line-height:1.6; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px 28px; }
+  .defs div b { display:block; color:var(--navy); font-size:12px; margin-bottom:1px; }
+  .tsum { font-size:13.5px; margin:12px 0 4px; }
+  .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
   .bottom { background:var(--navy); color:#fff; margin-top:12px; }
   .bottom .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:14px;
                   padding-bottom:14px; font-size:12px; }
@@ -106,46 +113,55 @@
     <div class="sub">재구매율과 배송 경험 지표를 매월 자동으로 계산하고 평소 범위와 비교</div>
   </div>
   <div class="asof">
-    <div class="m"><span>기준월</span>2018-05</div>
-    <div class="d">데이터 기준일 2018-05-31 · 자동 생성 2026-11-30 01:44</div>
+    <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="months/2018-03.html" selected>2018-03</option><option value="months/2018-02.html">2018-02</option><option value="months/2018-01.html">2018-01</option><option value="months/2017-12.html">2017-12</option><option value="months/2017-11.html">2017-11</option><option value="months/2017-10.html">2017-10</option><option value="months/2017-09.html">2017-09</option><option value="months/2017-08.html">2017-08</option><option value="months/2017-07.html">2017-07</option><option value="months/2017-06.html">2017-06</option></select></div>
+    <div class="d">데이터 기준일 2018-03-31 · 자동 생성 2026-11-30 05:30</div>
   </div>
 </div></div>
 
 <div class="wrap">
 
+<section class="defs" aria-label="지표 정의">
+  <div><b>데이터</b>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 수집해 운영 환경을 시뮬레이션. 배송 완료는 도착일이 기준일 이전인지로 판단</div>
+  <div><b>평소 범위</b>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</div>
+  <div><b>거래액</b>상품 가격 합계 (배송비 제외, 취소·상품 없음 주문 제외)</div>
+  <div><b>첫 구매 고객 재구매율</b>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율 (첫 구매와 같은 날 주문 제외). 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</div>
+  <div><b>예상일 초과 도착 비율</b>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</div>
+  <div><b>1~2점 리뷰 비율</b>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</div>
+</section>
+
 <section class="summary">
   <div class="lbl">이번 달 요약</div>
-  <div class="txt">2018년 5월 주요 배송 및 리뷰 지표 정상 범위 유지<div class="src">AI 요약 · 수치 검증 완료 (gemini-3.5-flash)</div></div>
+  <div class="txt">주의: 2018년 3월 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 초과함.<div class="src">AI 요약 · 수치 검증 완료 (gemini-3.5-flash)</div></div>
 </section>
 
 <section class="kpis">
 <div class="kpi">
   <div class="k-head"><div class="k-label">첫 구매 고객 재구매율</div><span class="tagbox ok">정상</span></div>
-  <div class="k-sub">2018-04 배송 고객</div>
-  <div class="k-value">0.59<small>%</small></div>
-  <div class="k-delta">▲ 0.18%p <span>전월 대비</span></div>
-  <div class="k-note">7,594명 · 남동부 0.63%<br>평소 범위 0.06~1.02%</div>
+  <div class="k-sub">2018-02 배송 고객</div>
+  <div class="k-value">0.39<small>%</small></div>
+  <div class="k-delta">▼ 0.05%p <span>전월 대비</span></div>
+  <div class="k-note">5,643명 · 남동부 0.38%<br>평소 범위 0.17~1.09%</div>
 </div>
-<div class="kpi">
-  <div class="k-head"><div class="k-label">예상일 초과 도착 비율</div><span class="tagbox ok">정상</span></div>
-  <div class="k-sub">2018-05 배송 완료</div>
-  <div class="k-value">5.9<small>%</small></div>
-  <div class="k-delta">▼ 11.15%p <span>전월 대비</span></div>
-  <div class="k-note">배송 완료 7,111건<br>평소 범위 0.0~19.3%</div>
+<div class="kpi warn">
+  <div class="k-head"><div class="k-label">예상일 초과 도착 비율</div><span class="tagbox warn">주의</span></div>
+  <div class="k-sub">2018-03 배송 완료</div>
+  <div class="k-value">13.2<small>%</small></div>
+  <div class="k-delta">▲ 7.64%p <span>전월 대비</span></div>
+  <div class="k-note">배송 완료 6,825건<br>평소 범위 0.9~11.0% · 범위보다 높음</div>
 </div>
-<div class="kpi">
-  <div class="k-head"><div class="k-label">1~2점 리뷰 비율</div><span class="tagbox ok">정상</span></div>
-  <div class="k-sub">2018-05 배송 완료</div>
-  <div class="k-value">11.9<small>%</small></div>
-  <div class="k-delta">▼ 8.59%p <span>전월 대비</span></div>
-  <div class="k-note">리뷰 7,069건<br>평소 범위 8.6~22.3%</div>
+<div class="kpi warn">
+  <div class="k-head"><div class="k-label">1~2점 리뷰 비율</div><span class="tagbox warn">주의</span></div>
+  <div class="k-sub">2018-03 배송 완료</div>
+  <div class="k-value">17.9<small>%</small></div>
+  <div class="k-delta">▲ 4.61%p <span>전월 대비</span></div>
+  <div class="k-note">리뷰 6,786건<br>평소 범위 7.6~17.3% · 범위보다 높음</div>
 </div>
 <div class="kpi">
   <div class="k-head"><div class="k-label">주문 수</div></div>
-  <div class="k-sub">2018-05 주문</div>
-  <div class="k-value">6,873<small>건</small></div>
-  <div class="k-delta">▼ 1.0% <span>전월 대비</span></div>
-  <div class="k-note">거래액 99.3만 헤알 (전월 대비 -0.1%)<br>거래액은 배송비 제외</div>
+  <div class="k-sub">2018-03 주문</div>
+  <div class="k-value">7,211<small>건</small></div>
+  <div class="k-delta">▲ 7.2% <span>전월 대비</span></div>
+  <div class="k-note">거래액 98.1만 헤알 (전월 대비 +17.1%)<br>거래액은 배송비 제외</div>
 </div></section>
 
 <section class="block" style="margin-top:30px">
@@ -155,13 +171,13 @@
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>이번 달 변화</span></div><div class="q">무엇이 변했고, 어디서 변했나</div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>주별 변화</span></div><div class="line"></div></div>
   <div class="grid2">
-    <div class="block"><h3>해석</h3><ul class="detail"><li>예상일 초과 도착 비율(5.92%, 전월 대비 -11.15%p)과 1~2점 리뷰 비율(11.88%, 전월 대비 -8.59%p)이 감소하며 정상 범위 내에서 개선됨.</li><li>예상일 초과 도착 비율의 감소는 RJ(-2.81%p), SP(-2.01%p), MG(-1.89%p) 등 남동부 지역 주를 중심으로 크게 나타남.</li><li>2018년 4월 배송 고객 기준 첫 구매 고객 재구매율은 0.59%로 전월 대비 0.18%p 상승하였으며, 배송·리뷰 지표 개선과 함께 나타남.</li></ul><div class="src">AI 요약 · 수치 검증 완료 (gemini-3.5-flash)</div></div>
-    <div class="block"><h3>예상일 초과 도착 비율 변화 기여 상위 5개 주</h3><table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료</th><th class='num'>전월</th>
-<th class='num'>이번 달</th><th class='num'>변화 기여</th></tr></thead><tbody><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>991</td><td class='num'>32.4%</td><td class='num'>11.3%</td><td class='num em'>-2.81%p</td></tr><tr><td><b>SP</b></td><td>남동부</td><td class='num'>3,004</td><td class='num'>7.0%</td><td class='num'>2.2%</td><td class='num em'>-2.01%p</td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>758</td><td class='num'>17.4%</td><td class='num'>2.2%</td><td class='num em'>-1.89%p</td></tr><tr><td><b>RS</b></td><td>남부</td><td class='num'>380</td><td class='num'>17.6%</td><td class='num'>5.8%</td><td class='num em'>-0.76%p</td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>241</td><td class='num'>18.2%</td><td class='num'>1.7%</td><td class='num em'>-0.59%p</td></tr></tbody></table>
-<p class='k-note'>전체 변화 -11.15%p를 주별로 나눈 값 · 배송 완료 50건 이상인 주만 표시</p></div>
+    <div class="block"><h3>예상일 초과 도착 주문 · 주별 증가 상위 5개</h3><div class="tsum">예상일 초과 도착 주문 <b>323건 → 898건</b> (575건 증가)<span>같은 기간 배송 완료 5,850건 → 6,825건</span></div><table>
+<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료</th><th class='num'>늦게 도착</th>
+<th class='num'>증감</th><th class='num'>전체 증가 중</th></tr></thead><tbody><tr><td><b>SP</b></td><td>남동부</td><td class='num'>2,510 → 2,992</td><td class='num'>98 → 246</td><td class='num em'>+148</td><td class='num'>26%</td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>733 → 745</td><td class='num'>91 → 224</td><td class='num em'>+133</td><td class='num'>23%</td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>705 → 764</td><td class='num'>20 → 84</td><td class='num em'>+64</td><td class='num'>11%</td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>251 → 291</td><td class='num'>21 → 68</td><td class='num em'>+47</td><td class='num'>8%</td></tr><tr><td><b>PR</b></td><td>남부</td><td class='num'>318 → 369</td><td class='num'>7 → 39</td><td class='num em'>+32</td><td class='num'>6%</td></tr></tbody></table>
+<p class='k-note'>전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시 · 전체 증가 중 = 주별 증감 ÷ 전체 증감</p></div>
+    <div class="block"><h3>AI 해석</h3><ul class="detail"><li>2018년 3월 예상일 초과 도착 비율은 13.16%(7.64%p 상승), 1~2점 리뷰 비율은 17.95%(4.61%p 상승)로 주의 판정을 받음.</li><li>예상일 초과 도착 주문 수 증가분(575건 증가) 중 SP(148건 증가, 26%), RJ(133건 증가, 23%), MG(64건 증가, 11%) 등 남동부 지역의 비중이 높게 나타남.</li><li>과거 분석상 예상일 초과 도착 및 1~2점 리뷰 비율 상승은 낮은 재구매율과 관련이 있었으나, 2018년 2월 배송 고객 기준 첫 구매 고객 재구매율은 0.39%로 평소 범위 안임.</li></ul><div class="src">AI 요약 · 수치 검증 완료 (gemini-3.5-flash)</div></div>
   </div>
 </section>
 
@@ -196,21 +212,6 @@
   </div>
 </section>
 
-<dl class="defs">
-  <dt>첫 구매 고객 재구매율</dt>
-  <dd>첫 구매 배송 완료 후 30일 이내에 처음 다시 구매한 고객 비율(첫 구매와 같은 날 주문 제외). 배송 후 30일이 지나야 확정되므로 확정된 배송 달까지만 표시</dd>
-  <dt>예상일 초과 도착 비율</dt>
-  <dd>해당 월 배송 완료 주문 중 예상 도착일보다 늦게 도착한 비율</dd>
-  <dt>1~2점 리뷰 비율</dt>
-  <dd>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율</dd>
-  <dt>거래액</dt>
-  <dd>상품 가격 합계(배송비 제외, 취소·상품 없음 주문 제외)</dd>
-  <dt>평소 범위</dt>
-  <dd>최근 6개월 평균 ± 2 × 표준편차. 이 범위를 나쁜 쪽으로 벗어나면 주의</dd>
-  <dt>데이터</dt>
-  <dd>Brazilian E-Commerce Public Dataset by Olist (Kaggle). 2017.01~2018.08 과거 데이터를 기준월 단위로 공급해 운영 환경을 시뮬레이션.
-      배송 완료는 도착일이 기준일 이전인지로 판단. 리뷰 작성일 정보가 없어 기준일 이후 작성된 리뷰도 포함될 수 있음</dd>
-</dl>
 </div>
 
 <div class="bottom"><div class="wrap">
@@ -219,7 +220,7 @@
 </div></div>
 
 <script>
-const D = {"rep": {"x": ["2017.01", "2017.02", "2017.03", "2017.04", "2017.05", "2017.06", "2017.07", "2017.08", "2017.09", "2017.10", "2017.11", "2017.12", "2018.01", "2018.02", "2018.03", "2018.04"], "all": [0.382, 0.681, 0.299, 0.554, 0.736, 0.449, 0.507, 0.554, 0.783, 0.671, 0.974, 0.359, 0.437, 0.39, 0.412, 0.593], "se": [0.518, 0.749, 0.372, 0.748, 0.748, 0.492, 0.637, 0.505, 0.635, 0.685, 1.004, 0.467, 0.537, 0.383, 0.495, 0.627], "lo": [null, null, null, null, 0.136, 0.155, 0.174, 0.22, 0.23, 0.332, 0.35, 0.263, 0.206, 0.174, 0.107, 0.061], "hi": [null, null, null, null, 0.822, 0.906, 0.86, 0.855, 0.804, 0.862, 0.883, 1.049, 1.077, 1.085, 1.098, 1.02]}, "late": {"x": ["2017.01", "2017.02", "2017.03", "2017.04", "2017.05", "2017.06", "2017.07", "2017.08", "2017.09", "2017.10", "2017.11", "2017.12", "2018.01", "2018.02", "2018.03", "2018.04", "2018.05"], "y": [0.0, 0.07, 2.15, 4.71, 4.91, 2.89, 2.6, 2.28, 3.88, 4.07, 4.05, 8.76, 9.43, 5.52, 13.16, 17.07, 5.92], "lo": [null, null, null, null, 0.0, 0.0, 0.0, 0.0, 0.8, 1.31, 1.42, 1.7, 0.0, 0.0, 0.93, 0.29, 0.0], "hi": [null, null, null, null, 6.17, 7.14, 6.75, 6.46, 5.71, 5.78, 5.46, 4.89, 8.93, 11.29, 10.98, 14.7, 19.32]}, "low": {"x": ["2017.01", "2017.02", "2017.03", "2017.04", "2017.05", "2017.06", "2017.07", "2017.08", "2017.09", "2017.10", "2017.11", "2017.12", "2018.01", "2018.02", "2018.03", "2018.04", "2018.05"], "y": [8.57, 9.08, 9.91, 12.25, 11.82, 10.3, 9.75, 9.61, 9.73, 10.51, 10.97, 13.99, 16.1, 13.34, 17.95, 20.48, 11.88], "lo": [null, null, null, null, 6.7, 7.05, 7.39, 8.03, 8.33, 8.25, 8.62, 9.07, 7.42, 6.55, 7.56, 8.04, 8.63], "hi": [null, null, null, null, 13.21, 13.61, 13.26, 13.01, 12.89, 12.91, 11.95, 11.22, 14.1, 17.09, 17.33, 19.58, 22.32]}, "region": {"x": ["남동부", "남부", "중서부", "북동부", "북부"], "recent": [0.567, 0.383, 0.44, 0.385, 0.0], "before": [0.62, 0.656, 0.706, 0.514, 0.84], "recent_n": [25922, 5478, 2273, 3375, 625], "before_n": [15007, 3352, 1275, 2335, 476], "recent_label": "최근 6개월 (2017.11~2018.04)", "before_label": "그 전 6개월 (2017.05~2017.10)"}, "band": {"x": ["15일+ 일찍", "8~14일 일찍", "1~7일 일찍", "당일", "1~3일 늦음", "4~7일 늦음", "8~14일 늦음", "15일+ 늦음"], "cur": [8.7, 8.5, 7.9, 16.7, 32.5, 64.9, 78.7, 78.7], "prev": [9.1, 9.0, 11.6, 14.8, 35.2, 69.9, 82.2, 79.5], "cur_n": [2292, 3029, 1293, 48, 80, 74, 89, 164], "prev_n": [20627, 25407, 10230, 759, 1311, 1294, 1101, 995], "cur_label": "2018.05", "prev_label": "직전 12개월 (2017.05~2018.04)"}, "funnel": {"x": ["주문", "배송 완료", "예상일 안에 도착", "리뷰 4점 이상"], "cur": [100.0, 96.8, 93.5, 77.4], "base": [100.0, 94.0, 84.4, 67.5], "cur_n": [6939, 6715, 6485, 5371], "cur_label": "2018.04", "base_label": "2018.01~2018.03"}, "monthly": {"x": ["2017.01", "2017.02", "2017.03", "2017.04", "2017.05", "2017.06", "2017.07", "2017.08", "2017.09", "2017.10", "2017.11", "2017.12", "2018.01", "2018.02", "2018.03", "2018.04", "2018.05"], "orders": [798, 1768, 2682, 2404, 3699, 3245, 4026, 4331, 4284, 4631, 7543, 5673, 7269, 6728, 7211, 6939, 6873], "gmv": [12.0, 24.3, 36.8, 35.4, 50.3, 43.0, 49.2, 56.8, 62.1, 66.0, 100.4, 74.2, 94.5, 83.8, 98.1, 99.4, 99.3]}};
+const D = {"rep": {"x": ["2017.01", "2017.02", "2017.03", "2017.04", "2017.05", "2017.06", "2017.07", "2017.08", "2017.09", "2017.10", "2017.11", "2017.12", "2018.01", "2018.02"], "all": [0.382, 0.681, 0.299, 0.554, 0.736, 0.449, 0.507, 0.554, 0.783, 0.671, 0.974, 0.359, 0.437, 0.39], "se": [0.518, 0.749, 0.372, 0.748, 0.748, 0.492, 0.637, 0.505, 0.635, 0.685, 1.004, 0.467, 0.537, 0.383], "lo": [null, null, null, null, 0.136, 0.155, 0.174, 0.22, 0.23, 0.332, 0.35, 0.263, 0.206, 0.174], "hi": [null, null, null, null, 0.822, 0.906, 0.86, 0.855, 0.804, 0.862, 0.883, 1.049, 1.077, 1.085]}, "late": {"x": ["2017.01", "2017.02", "2017.03", "2017.04", "2017.05", "2017.06", "2017.07", "2017.08", "2017.09", "2017.10", "2017.11", "2017.12", "2018.01", "2018.02", "2018.03"], "y": [0.0, 0.07, 2.15, 4.71, 4.91, 2.89, 2.6, 2.28, 3.88, 4.07, 4.05, 8.76, 9.43, 5.52, 13.16], "lo": [null, null, null, null, 0.0, 0.0, 0.0, 0.0, 0.8, 1.31, 1.42, 1.7, 0.0, 0.0, 0.93], "hi": [null, null, null, null, 6.17, 7.14, 6.75, 6.46, 5.71, 5.78, 5.46, 4.89, 8.93, 11.29, 10.98]}, "low": {"x": ["2017.01", "2017.02", "2017.03", "2017.04", "2017.05", "2017.06", "2017.07", "2017.08", "2017.09", "2017.10", "2017.11", "2017.12", "2018.01", "2018.02", "2018.03"], "y": [8.57, 9.08, 9.91, 12.25, 11.82, 10.3, 9.75, 9.61, 9.73, 10.51, 10.97, 13.99, 16.1, 13.34, 17.95], "lo": [null, null, null, null, 6.7, 7.05, 7.39, 8.03, 8.33, 8.25, 8.62, 9.07, 7.42, 6.55, 7.56], "hi": [null, null, null, null, 13.21, 13.61, 13.26, 13.01, 12.89, 12.91, 11.95, 11.22, 14.1, 17.09, 17.33]}, "region": {"x": ["남동부", "남부", "중서부", "북동부", "북부"], "recent": [0.591, 0.514, 0.683, 0.423, 0.173], "before": [0.581, 0.424, 0.297, 0.447, 0.723], "recent_n": [21651, 4473, 1904, 3071, 578], "before_n": [12386, 2831, 1011, 1790, 415], "recent_label": "최근 6개월 (2017.09~2018.02)", "before_label": "그 전 6개월 (2017.03~2017.08)"}, "band": {"x": ["15일+ 일찍", "8~14일 일찍", "1~7일 일찍", "당일", "1~3일 늦음", "4~7일 늦음", "8~14일 늦음", "15일+ 늦음"], "cur": [11.4, 9.8, 11.9, 13.1, 35.1, 77.2, 85.6, 79.3], "prev": [8.8, 8.8, 11.6, 15.1, 34.7, 65.9, 79.1, 77.9], "cur_n": [1145, 2614, 1960, 183, 299, 281, 188, 116], "prev_n": [19250, 21740, 7232, 484, 801, 728, 584, 521], "cur_label": "2018.03", "prev_label": "직전 12개월 (2017.03~2018.02)"}, "funnel": {"x": ["주문", "배송 완료", "예상일 안에 도착", "리뷰 4점 이상"], "cur": [100.0, 92.6, 83.5, 66.4], "base": [100.0, 94.4, 88.5, 71.2], "cur_n": [6728, 6232, 5621, 4466], "cur_label": "2018.02", "base_label": "2017.11~2018.01"}, "monthly": {"x": ["2017.01", "2017.02", "2017.03", "2017.04", "2017.05", "2017.06", "2017.07", "2017.08", "2017.09", "2017.10", "2017.11", "2017.12", "2018.01", "2018.02", "2018.03"], "orders": [798, 1768, 2682, 2404, 3699, 3245, 4026, 4331, 4284, 4631, 7543, 5673, 7269, 6728, 7211], "gmv": [12.0, 24.3, 36.8, 35.4, 50.3, 43.0, 49.2, 56.8, 62.1, 66.0, 100.4, 74.2, 94.5, 83.8, 98.1]}};
 const C = { navy:'#003984', sky:'#8FB0DE', gray:'#C9D1DC', band:'rgba(0,57,132,0.08)',
             ink:'#121826', ink2:'#4A5568', ink3:'#8792A2', grid:'#ECEFF4' };
 const FONT = "Pretendard, 'Malgun Gothic', sans-serif";

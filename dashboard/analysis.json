@@ -1,110 +1,117 @@
 {
-  "month": "2018-05",
+  "month": "2018-03",
   "metrics": {
     "repurchase": {
       "name": "첫 구매 고객 재구매율",
-      "value_pct": 0.59,
-      "prev_pct": 0.41,
-      "change_pp": 0.18,
+      "value_pct": 0.39,
+      "prev_pct": 0.44,
+      "change_pp": -0.05,
       "normal_range_pct": [
-        0.06,
-        1.02
+        0.17,
+        1.09
       ],
       "status": "정상",
       "position": "범위 안"
     },
     "late": {
       "name": "예상일 초과 도착 비율",
-      "value_pct": 5.92,
-      "prev_pct": 17.07,
-      "change_pp": -11.15,
+      "value_pct": 13.16,
+      "prev_pct": 5.52,
+      "change_pp": 7.64,
       "normal_range_pct": [
-        0.0,
-        19.32
+        0.93,
+        10.98
       ],
-      "status": "정상",
-      "position": "범위 안"
+      "status": "주의",
+      "position": "범위보다 높음"
     },
     "low_review": {
       "name": "1~2점 리뷰 비율",
-      "value_pct": 11.88,
-      "prev_pct": 20.48,
-      "change_pp": -8.59,
+      "value_pct": 17.95,
+      "prev_pct": 13.34,
+      "change_pp": 4.61,
       "normal_range_pct": [
-        8.63,
-        22.32
+        7.56,
+        17.33
       ],
-      "status": "정상",
-      "position": "범위 안"
+      "status": "주의",
+      "position": "범위보다 높음"
     }
   },
   "repurchase_detail": {
-    "cohort": "2018-04",
-    "customers": 7594,
-    "southeast_pct": 0.63,
-    "southeast_prev_pct": 0.49
+    "cohort": "2018-02",
+    "customers": 5643,
+    "southeast_pct": 0.38,
+    "southeast_prev_pct": 0.54
   },
-  "late_change_total_pp": -11.15,
+  "late_orders": {
+    "name": "예상일 초과 도착 주문 수",
+    "prev": 323,
+    "value": 898,
+    "change": 575,
+    "deliveries_prev": 5850,
+    "deliveries": 6825
+  },
   "late_change_by_state": [
-    {
-      "state": "RJ",
-      "region": "남동부",
-      "orders": 991,
-      "rate": 11.3,
-      "rate_prev": 32.4,
-      "contribution_pp": -2.81
-    },
     {
       "state": "SP",
       "region": "남동부",
-      "orders": 3004,
-      "rate": 2.2,
-      "rate_prev": 7.0,
-      "contribution_pp": -2.01
+      "late_orders_prev": 98,
+      "late_orders": 246,
+      "change": 148,
+      "share_of_change_pct": 26
+    },
+    {
+      "state": "RJ",
+      "region": "남동부",
+      "late_orders_prev": 91,
+      "late_orders": 224,
+      "change": 133,
+      "share_of_change_pct": 23
     },
     {
       "state": "MG",
       "region": "남동부",
-      "orders": 758,
-      "rate": 2.2,
-      "rate_prev": 17.4,
-      "contribution_pp": -1.89
-    },
-    {
-      "state": "RS",
-      "region": "남부",
-      "orders": 380,
-      "rate": 5.8,
-      "rate_prev": 17.6,
-      "contribution_pp": -0.76
+      "late_orders_prev": 20,
+      "late_orders": 84,
+      "change": 64,
+      "share_of_change_pct": 11
     },
     {
       "state": "SC",
       "region": "남부",
-      "orders": 241,
-      "rate": 1.7,
-      "rate_prev": 18.2,
-      "contribution_pp": -0.59
+      "late_orders_prev": 21,
+      "late_orders": 68,
+      "change": 47,
+      "share_of_change_pct": 8
+    },
+    {
+      "state": "PR",
+      "region": "남부",
+      "late_orders_prev": 7,
+      "late_orders": 39,
+      "change": 32,
+      "share_of_change_pct": 6
     }
   ],
   "orders": {
     "name": "주문 수",
-    "value": 6873,
-    "prev": 6939,
-    "change_pct": -1.0
+    "value": 7211,
+    "prev": 6728,
+    "change_pct": 7.2
   },
   "sales": {
     "name": "거래액 (만 헤알)",
-    "value": 99.3,
-    "prev": 99.4,
-    "change_pct": -0.1
+    "value": 98.1,
+    "prev": 83.8,
+    "change_pct": 17.1
   },
   "comment": {
-    "headline": "2018년 5월 주요 배송 및 리뷰 지표 정상 범위 유지",
+    "headline": "주의: 2018년 3월 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 초과함.",
     "details": [
-      "예상일 초과 도착 비율(5.92%, 전월 대비 -11.15%p)과 1~2점 리뷰 비율(11.88%, 전월 대비 -8.59%p)이 감소하며 정상 범위 내에서 개선됨.",
-      "예상일 초과 도착 비율의 감소는 RJ(-2.81%p), SP(-2.01%p), MG(-1.89%p) 등 남동부 지역 주를 중심으로 크게 나타남.",
-      "2018년 4월 배송 고객 기준 첫 구매 고객 재구매율은 0.59%로 전월 대비 0.18%p 상승하였으며, 배송·리뷰 지표 개선과 함께 나타남."
+      "2018년 3월 예상일 초과 도착 비율은 13.16%(7.64%p 상승), 1~2점 리뷰 비율은 17.95%(4.61%p 상승)로 주의 판정을 받음.",
+      "예상일 초과 도착 주문 수 증가분(575건 증가) 중 SP(148건 증가, 26%), RJ(133건 증가, 23%), MG(64건 증가, 11%) 등 남동부 지역의 비중이 높게 나타남.",
+      "과거 분석상 예상일 초과 도착 및 1~2점 리뷰 비율 상승은 낮은 재구매율과 관련이 있었으나, 2018년 2월 배송 고객 기준 첫 구매 고객 재구매율은 0.39%로 평소 범위 안임."
     ],
     "source": "AI 요약 · 수치 검증 완료 (gemini-3.5-flash)"
   }
