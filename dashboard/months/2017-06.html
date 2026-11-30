@@ -33,11 +33,16 @@
   .asof option { color:#121826; font-size:15px; font-weight:500; }
   .asof .d { font-size:12px; opacity:.7; margin-top:8px; line-height:1.6; }
 
-  /* 이번 달 요약 */
-  .summary { display:grid; grid-template-columns:150px 1fr; gap:24px; padding:26px 0 24px;
-             border-bottom:1px solid var(--rule); }
-  .summary .lbl { font-size:12.5px; font-weight:700; color:var(--navy); padding-top:3px; }
-  .summary .txt { font-size:18px; font-weight:600; line-height:1.55; letter-spacing:-0.01em; }
+  /* 이번 달 해석 (위: 결론 한 줄, 지표 카드 아래: 상세) */
+  .insight { margin:22px 0 20px; padding:18px 24px 18px; background:var(--tint); }
+  .lbl { font-size:12.5px; font-weight:700; color:var(--navy); display:flex; align-items:center; gap:8px; }
+  .aitag { font-size:11px; font-weight:500; color:var(--ink3); }
+  .insight .txt { font-size:19px; font-weight:700; line-height:1.5; letter-spacing:-0.01em; margin-top:6px; }
+  .explain { margin-top:18px; padding:16px 24px 8px; background:var(--tint); }
+  .explain .detail { margin:4px 0 0; }
+  .explain .detail li { font-size:14px; padding:9px 0 9px 32px; border-bottom:1px solid rgba(0,57,132,0.10); }
+  .explain .detail li:last-child { border-bottom:0; }
+  .explain .detail li::before { top:9px; }
   .src { font-size:11.5px; color:var(--ink3); margin-top:6px; font-weight:400; }
 
   /* KPI */
@@ -103,7 +108,7 @@
 
   @media (max-width:900px) {
     .kpis { grid-template-columns:1fr 1fr; } .kpi:nth-child(2) { border-right:0; }
-    .grid2 { grid-template-columns:1fr; } .summary, .defs { grid-template-columns:1fr; }
+    .grid2 { grid-template-columns:1fr; } .defs { grid-template-columns:1fr; }
     .asof { text-align:left; }
   }
 </style></head>
@@ -117,7 +122,7 @@
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="2018-03.html">2018-03</option><option value="2018-02.html">2018-02</option><option value="2018-01.html">2018-01</option><option value="2017-12.html">2017-12</option><option value="2017-11.html">2017-11</option><option value="2017-10.html">2017-10</option><option value="2017-09.html">2017-09</option><option value="2017-08.html">2017-08</option><option value="2017-07.html">2017-07</option><option value="2017-06.html" selected>2017-06</option></select></div>
-    <div class="d">데이터 기준일 2017-06-30 · 자동 생성 2026-11-30 06:00</div>
+    <div class="d">데이터 기준일 2017-06-30 · 자동 생성 2026-11-30 06:34</div>
   </div>
 </div></div>
 
@@ -132,8 +137,8 @@
   <dt>1~2점 리뷰 비율</dt><dd>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</dd>
 </dl>
 
-<section class="summary">
-  <div class="lbl">이번 달 요약</div>
+<section class="insight">
+  <div class="lbl">이번 달 해석 <span class="aitag">AI 작성</span></div>
   <div class="txt">전 지표 정상 범위 유지 및 예상일 초과 도착 비율과 1~2점 리뷰 비율 개선됨.</div>
 </section>
 
@@ -167,18 +172,22 @@
   <div class="k-note">거래액 43.0만 헤알 (전월 대비 -14.5%)<br>거래액은 배송비 제외</div>
 </div></section>
 
-<section class="block" style="margin-top:30px">
+<section class="explain">
+  <div class="lbl">해석 상세 <span class="aitag">AI 작성</span></div>
+  <ul class="detail"><li>주문 수 12.3% 감소 및 거래액 (만 헤알) 14.5% 감소를 보였으나, 예상일 초과 도착 비율 2.89%(2.02%p 감소)와 1~2점 리뷰 비율 10.3%(1.52%p 감소) 모두 정상 범위 안에서 감소함.</li><li>예상일 초과 도착 주문 수 91건 감소(93건)가 나타났으며, 2017년 5월 배송 고객 기준 첫 구매 고객 재구매율 대상의 남동부 비율은 0.78%(전월 0.75%)임.</li><li>2017년 5월 배송 고객 기준 첫 구매 고객 재구매율은 0.77%로 전월 대비 0.22%p 상승했으며, 예상일 초과 도착 비율 및 1~2점 리뷰 비율 감소와 함께 나타남.</li></ul>
+</section>
+
+<section class="block" style="margin-top:36px">
   <h3>첫 구매 고객 재구매율 추이</h3>
   <div class="desc">배송 완료월별 · 배송 후 30일 이내 재구매 · 음영은 전국 기준 평소 범위</div>
   <div id="c-rep" class="chart tall"></div>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>주별 변화</span></div><div class="line"></div></div>
-  <div class="grid2">
-    <div class="block"><h3>예상일 초과 도착 주문</h3><div class="tsum">예상일 초과 도착 비율 <b>4.9% → 2.9%</b> · 늦게 도착한 주문 <b>184건 → 93건</b><span>같은 기간 배송 완료 주문 3,751건 → 3,223건</span></div><p class='nostates'>예상일 초과 도착 비율이 전월보다 낮아져 주별 비교를 생략함</p></div>
-    <div class="block"><h3>AI 해석</h3><ul class="detail"><li>주문 수 12.3% 감소 및 거래액 (만 헤알) 14.5% 감소를 보였으나, 예상일 초과 도착 비율 2.89%(2.02%p 감소)와 1~2점 리뷰 비율 10.3%(1.52%p 감소) 모두 정상 범위 안에서 감소함.</li><li>예상일 초과 도착 주문 수 91건 감소(93건)가 나타났으며, 2017년 5월 배송 고객 기준 첫 구매 고객 재구매율 대상의 남동부 비율은 0.78%(전월 0.75%)임.</li><li>2017년 5월 배송 고객 기준 첫 구매 고객 재구매율은 0.77%로 전월 대비 0.22%p 상승했으며, 예상일 초과 도착 비율 및 1~2점 리뷰 비율 감소와 함께 나타남.</li></ul></div>
-  </div>
+  <div class="sec-head"><div class="ptag"><span>주별 현황</span></div><div class="q">배송 완료월 기준 · 전월 → 이번 달 · 배송 완료 50건 이상인 주만 표시</div><div class="line"></div></div>
+  <div class="block"><h3>늦게 도착한 주문이 많은 주 상위 5개</h3><div class="tsum">전국 예상일 초과 도착 비율 <b>4.9% → 2.9%</b> · 늦게 도착한 주문 <b>184건 → 93건</b> · 배송 완료 주문 3,751건 → 3,223건</div><table>
+<thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료 주문</th><th class='num'>늦게 도착한 주문</th>
+<th class='num'>예상일 초과 도착 비율</th></tr></thead><tbody><tr><td><b>SP</b></td><td>남동부</td><td class='num'>1,454 → 1,270</td><td class='num'>80 → <b>46</b></td><td class='num'>5.5% → <b>3.6%</b></td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>520 → 390</td><td class='num'>23 → <b>14</b></td><td class='num'>4.4% → <b>3.6%</b></td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>414 → 364</td><td class='num'>11 → <b>4</b></td><td class='num'>2.7% → <b>1.1%</b></td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>155 → 133</td><td class='num'>12 → <b>4</b></td><td class='num'>7.7% → <b>3.0%</b></td></tr><tr><td><b>BA</b></td><td>북동부</td><td class='num'>129 → 108</td><td class='num'>11 → <b>4</b></td><td class='num'>8.5% → <b>3.7%</b></td></tr></tbody></table></div>
 </section>
 
 <section class="sec">

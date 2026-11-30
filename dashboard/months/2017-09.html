@@ -33,11 +33,16 @@
   .asof option { color:#121826; font-size:15px; font-weight:500; }
   .asof .d { font-size:12px; opacity:.7; margin-top:8px; line-height:1.6; }
 
-  /* 이번 달 요약 */
-  .summary { display:grid; grid-template-columns:150px 1fr; gap:24px; padding:26px 0 24px;
-             border-bottom:1px solid var(--rule); }
-  .summary .lbl { font-size:12.5px; font-weight:700; color:var(--navy); padding-top:3px; }
-  .summary .txt { font-size:18px; font-weight:600; line-height:1.55; letter-spacing:-0.01em; }
+  /* 이번 달 해석 (위: 결론 한 줄, 지표 카드 아래: 상세) */
+  .insight { margin:22px 0 20px; padding:18px 24px 18px; background:var(--tint); }
+  .lbl { font-size:12.5px; font-weight:700; color:var(--navy); display:flex; align-items:center; gap:8px; }
+  .aitag { font-size:11px; font-weight:500; color:var(--ink3); }
+  .insight .txt { font-size:19px; font-weight:700; line-height:1.5; letter-spacing:-0.01em; margin-top:6px; }
+  .explain { margin-top:18px; padding:16px 24px 8px; background:var(--tint); }
+  .explain .detail { margin:4px 0 0; }
+  .explain .detail li { font-size:14px; padding:9px 0 9px 32px; border-bottom:1px solid rgba(0,57,132,0.10); }
+  .explain .detail li:last-child { border-bottom:0; }
+  .explain .detail li::before { top:9px; }
   .src { font-size:11.5px; color:var(--ink3); margin-top:6px; font-weight:400; }
 
   /* KPI */
@@ -103,7 +108,7 @@
 
   @media (max-width:900px) {
     .kpis { grid-template-columns:1fr 1fr; } .kpi:nth-child(2) { border-right:0; }
-    .grid2 { grid-template-columns:1fr; } .summary, .defs { grid-template-columns:1fr; }
+    .grid2 { grid-template-columns:1fr; } .defs { grid-template-columns:1fr; }
     .asof { text-align:left; }
   }
 </style></head>
@@ -117,7 +122,7 @@
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="2018-03.html">2018-03</option><option value="2018-02.html">2018-02</option><option value="2018-01.html">2018-01</option><option value="2017-12.html">2017-12</option><option value="2017-11.html">2017-11</option><option value="2017-10.html">2017-10</option><option value="2017-09.html" selected>2017-09</option><option value="2017-08.html">2017-08</option><option value="2017-07.html">2017-07</option><option value="2017-06.html">2017-06</option></select></div>
-    <div class="d">데이터 기준일 2017-09-30 · 자동 생성 2026-11-30 06:01</div>
+    <div class="d">데이터 기준일 2017-09-30 · 자동 생성 2026-11-30 06:34</div>
   </div>
 </div></div>
 
@@ -132,8 +137,8 @@
   <dt>1~2점 리뷰 비율</dt><dd>해당 월 배송 완료 주문 중 리뷰가 있는 주문에서 1~2점(주문별 평균) 비율. 리뷰 작성일 정보가 없어 기준일 이후 리뷰도 포함될 수 있음</dd>
 </dl>
 
-<section class="summary">
-  <div class="lbl">이번 달 요약</div>
+<section class="insight">
+  <div class="lbl">이번 달 해석 <span class="aitag">AI 작성</span></div>
   <div class="txt">2017년 9월 주요 지표는 모두 평소 범위 안이며 정상 상태를 유지함.</div>
 </section>
 
@@ -167,20 +172,22 @@
   <div class="k-note">거래액 62.1만 헤알 (전월 대비 +9.3%)<br>거래액은 배송비 제외</div>
 </div></section>
 
-<section class="block" style="margin-top:30px">
+<section class="explain">
+  <div class="lbl">해석 상세 <span class="aitag">AI 작성</span></div>
+  <ul class="detail"><li>거래액 (만 헤알)은 62.1만 헤알로 전월 대비 9.3% 증가한 반면 주문 수는 4284건으로 1.1% 감소했으며, 예상일 초과 도착 비율(3.88%)과 예상일 초과 도착 주문 수(154건, 56건 증가)는 정상 범위 안에서 함께 상승함.</li><li>지역별로는 RS 주에서 18건 증가, PE 주에서 15건 증가하며 예상일 초과 도착 주문 수가 가장 많이 늘어남.</li><li>2017년 8월 배송 고객 기준 첫 구매 고객 재구매율은 0.57%로 전월 대비 0.07%p 상승했으나, 과거 분석에서 배송 지연과 재구매율 저하가 함께 나타났으므로 지속적인 관리 필요함.</li></ul>
+</section>
+
+<section class="block" style="margin-top:36px">
   <h3>첫 구매 고객 재구매율 추이</h3>
   <div class="desc">배송 완료월별 · 배송 후 30일 이내 재구매 · 음영은 전국 기준 평소 범위</div>
   <div id="c-rep" class="chart tall"></div>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>주별 변화</span></div><div class="line"></div></div>
-  <div class="grid2">
-    <div class="block"><h3>예상일 초과 도착 주문</h3><p class='cap'>주별 증가 상위 5개 · 전월 → 이번 달 건수 · 배송 완료 50건 이상인 주만 표시</p><div class="tsum">예상일 초과 도착 비율 <b>2.3% → 3.9%</b> · 늦게 도착한 주문 <b>98건 → 154건</b><span>같은 기간 배송 완료 주문 4,302건 → 3,965건</span></div><table>
+  <div class="sec-head"><div class="ptag"><span>주별 현황</span></div><div class="q">배송 완료월 기준 · 전월 → 이번 달 · 배송 완료 50건 이상인 주만 표시</div><div class="line"></div></div>
+  <div class="block"><h3>늦게 도착한 주문이 많은 주 상위 5개</h3><div class="tsum">전국 예상일 초과 도착 비율 <b>2.3% → 3.9%</b> · 늦게 도착한 주문 <b>98건 → 154건</b> · 배송 완료 주문 4,302건 → 3,965건</div><table>
 <thead><tr><th>주</th><th>권역</th><th class='num'>배송 완료 주문</th><th class='num'>늦게 도착한 주문</th>
-<th class='num'>늘어난 지연 주문</th></tr></thead><tbody><tr><td><b>RS</b></td><td>남부</td><td class='num'>270 → 271</td><td class='num'>4 → 22</td><td class='num em'>18건</td></tr><tr><td><b>PE</b></td><td>북동부</td><td class='num'>67 → 106</td><td class='num'>5 → 20</td><td class='num em'>15건</td></tr><tr><td><b>ES</b></td><td>남동부</td><td class='num'>99 → 87</td><td class='num'>0 → 7</td><td class='num em'>7건</td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>460 → 488</td><td class='num'>5 → 12</td><td class='num em'>7건</td></tr><tr><td><b>GO</b></td><td>중서부</td><td class='num'>91 → 89</td><td class='num'>2 → 6</td><td class='num em'>4건</td></tr></tbody></table></div>
-    <div class="block"><h3>AI 해석</h3><ul class="detail"><li>거래액 (만 헤알)은 62.1만 헤알로 전월 대비 9.3% 증가한 반면 주문 수는 4284건으로 1.1% 감소했으며, 예상일 초과 도착 비율(3.88%)과 예상일 초과 도착 주문 수(154건, 56건 증가)는 정상 범위 안에서 함께 상승함.</li><li>지역별로는 RS 주에서 18건 증가, PE 주에서 15건 증가하며 예상일 초과 도착 주문 수가 가장 많이 늘어남.</li><li>2017년 8월 배송 고객 기준 첫 구매 고객 재구매율은 0.57%로 전월 대비 0.07%p 상승했으나, 과거 분석에서 배송 지연과 재구매율 저하가 함께 나타났으므로 지속적인 관리 필요함.</li></ul></div>
-  </div>
+<th class='num'>예상일 초과 도착 비율</th></tr></thead><tbody><tr><td><b>SP</b></td><td>남동부</td><td class='num'>1,748 → 1,500</td><td class='num'>35 → <b>34</b></td><td class='num'>2.0% → <b>2.3%</b></td></tr><tr><td><b>RS</b></td><td>남부</td><td class='num'>270 → 271</td><td class='num'>4 → <b>22</b></td><td class='num'>1.5% → <b>8.1%</b></td></tr><tr><td><b>PE</b></td><td>북동부</td><td class='num'>67 → 106</td><td class='num'>5 → <b>20</b></td><td class='num'>7.5% → <b>18.9%</b></td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>564 → 531</td><td class='num'>15 → <b>15</b></td><td class='num'>2.7% → <b>2.8%</b></td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>460 → 488</td><td class='num'>5 → <b>12</b></td><td class='num'>1.1% → <b>2.5%</b></td></tr></tbody></table></div>
 </section>
 
 <section class="sec">
