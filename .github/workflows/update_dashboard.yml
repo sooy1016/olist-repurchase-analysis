@@ -1,6 +1,7 @@
 # 대시보드 자동 갱신 · 게시
 # - 실제 운영 가정: 매월 1일, 전월 데이터로 갱신
-# - 시연: 매주 월요일 실행할 때마다 한 달치 데이터가 새로 들어온 것으로 보고 기준월을 한 달 넘김
+# - 시연: 2017-06~2018-03은 이미 쌓인 기록으로 가정(backfill로 한 번 채움),
+#         2018-04부터 매주 월요일 실행할 때마다 한 달치 데이터가 새로 들어온 것으로 보고 기준월을 한 달 넘김
 # - build(생성·저장·업로드) → deploy(게시) → notify(분석가에게 Slack 검토 요청)
 name: Update dashboard
 
@@ -13,6 +14,10 @@ on:
         description: "기준월을 한 달 넘기기 (끄면 같은 달을 다시 생성)"
         type: boolean
         default: true
+      backfill:
+        description: "누적 기간 해석 채우기 (기준월을 2018-03으로 맞추고 지난 달 AI 해석 생성, Slack 발송 안 함)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write              # state.json, dashboard/ 변경 내용을 저장소에 커밋
@@ -43,7 +48,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.advance }}" = "false" ]; then
+          if [ "${{ inputs.backfill }}" = "true" ]; then
+            python python/build_dashboard.py --backfill
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.advance }}" = "false" ]; then
             python python/build_dashboard.py
           else
             python python/build_dashboard.py --advance
@@ -81,6 +88,7 @@ jobs:
 
   notify:
     needs: deploy
+    if: ${{ inputs.backfill != true }}   # 누적 기간 채우기 실행은 검토 요청을 보내지 않음
     runs-on: ubuntu-latest
     steps:
       - name: 최신 저장소 내려받기
