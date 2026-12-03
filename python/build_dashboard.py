@@ -295,7 +295,9 @@ def analysis_payload(r):
     rate = lambda v: None if pd.isna(v) else round(v * 100, 1)
     top = [dict(state=s, region=row["region"], deliveries=int(row["n"]),
                 late_orders_prev=int(row["late_n_prev"]), late_orders=int(row["late_n"]),
-                late_rate_prev_pct=rate(row["rate_prev"]), late_rate_pct=rate(row["rate"]))
+                late_rate_prev_pct=rate(row["rate_prev"]), late_rate_pct=rate(row["rate"]),
+                late_rate_change_pp=None if pd.isna(row["rate"]) or pd.isna(row["rate_prev"])
+                else round((row["rate"] - row["rate_prev"]) * 100, 1))
            for s, row in r["states"].iterrows()]
     lo = r["late_orders"]
     pct = lambda v, d=2: None if v is None or pd.isna(v) else round(v * 100, d)
@@ -311,7 +313,7 @@ def analysis_payload(r):
                                               value_pct=pct(m["repurchase"]["se"]),
                                               prev_pct=pct(m["repurchase"]["se_prev"]),
                                               change_pp=pct(m["repurchase"]["se"] - m["repurchase"]["se_prev"]))),
-        late_orders=dict(name="늦게 도착한 주문 수", prev=lo["prev"], value=lo["value"],
+        late_orders=dict(name="예상일 초과 도착 건수", prev=lo["prev"], value=lo["value"],
                          change=lo["value"] - lo["prev"],
                          deliveries_prev=lo["deliv_prev"], deliveries=lo["deliv"]),
         late_orders_by_state=top,
@@ -371,7 +373,7 @@ def rule_comment(r):
 
     details = [warned(k) for k in order if k in warn] + [normal(k) for k in order if k not in warn]
     if not warn and len(st):
-        details.append(f"늦게 도착한 주문이 가장 많은 주는 {st.index[0]} ({int(st.iloc[0]['late_n']):,}건)")
+        details.append(f"예상일 초과 도착 건수가 가장 많은 주는 {st.index[0]} ({int(st.iloc[0]['late_n']):,}건)")
     return headline, details
 
 

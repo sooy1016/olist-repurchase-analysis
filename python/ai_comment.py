@@ -33,8 +33,9 @@ DEFINITIONS = """\
 - 1~2점 리뷰 비율: 해당 월 배송 완료 주문 중 리뷰가 1~2점인 비율
 - 평소 범위: 최근 6개월 평균 ± 2 × 표준편차. 나쁜 쪽으로 벗어나면 '주의', 그 외는 '정상'
 - repurchase_detail.southeast: 남동부 첫 구매 고객 재구매율 (전국 재구매율과 같은 cohort 달 기준, change_pp는 전월 대비 변화)
-- late_orders: 예상 도착일보다 늦게 도착한 주문 수 (prev 전월, value 이번 달, change 증감 건수), deliveries는 배송 완료 주문 수
-- late_orders_by_state: 이번 달 늦게 도착한 주문이 많은 주 상위 5개 (건수와 지연 비율, 전월 값 포함)
+- late_orders: 예상일 초과 도착 건수 = 예상 도착일보다 늦게 도착한 주문 수 (prev 전월, value 이번 달, change 증감 건수), deliveries는 배송 완료 주문 수
+- late_orders_by_state: 이번 달 예상일 초과 도착 건수가 많은 주 상위 5개 (건수, 지연 비율, 전월 값, late_rate_change_pp는 지연 비율의 전월 대비 변화).
+  '건수가 많은 주'와 '지연 비율이 크게 오른 주'는 다르다. 지연 비율이 크게 오른 주는 late_rate_change_pp가 큰 순서로만 고른다
 - 주문 수: 해당 월 주문 건수 / 거래액: 해당 월 상품 가격 합계 (배송비 제외, 단위 만 헤알). change는 전월 대비 증감, change_pct는 증감률"""
 
 PAST_FINDINGS = """\
@@ -64,7 +65,8 @@ def build_prompt(payload):
    - 비교는 항상 '전월 대비'라고 쓴다 ('전월보다'라고 쓰지 않는다)
    - 퍼센트와 %p는 소수 둘째 자리까지 쓴다 (예: 10.30%, 0.30%p)
    - '주의'인 지표: '지표 값으로 전월 대비 ○%p 오름(내림) → 의미' 형식으로만 쓴다.
-     의미는 어디서 변했나(late_orders_by_state에서 지연 비율이 크게 오른 주) 또는 무엇과 함께 나타났나를 쓴다.
+     의미는 어디서 변했나(late_orders_by_state에서 late_rate_change_pp가 가장 큰 주, 큰 순서대로) 또는 무엇과 함께 나타났나를 쓴다.
+     예상일 초과 도착 건수가 많은 주를 '지연 비율이 크게 오른 주'로 쓰지 않는다.
      1~2점 리뷰 비율이 예상일 초과 도착 비율과 함께 '주의'이면 의미는 '배송 지연 증가와 함께 나타남'으로 쓴다.
      예: 예상일 초과 도착 비율 17.07%로 전월 대비 3.91%p 오름 → RJ·MG·BA에서 지연 비율이 크게 오름
      예: 1~2점 리뷰 비율 20.48%로 전월 대비 2.53%p 오름 → 배송 지연 증가와 함께 나타남
@@ -155,6 +157,68 @@ def mentions_month(text, ym):
     return any(re.search(p, text) for p in pats)
 
 
+METRIC_KEYS = ("repurchase", "late", "low_review")
+
+
+def _metric_of(detail, payload):
+    """해석 항목이 어떤 지표를 말하는지 (항목 앞부분의 지표 이름으로 판단)"""
+    head = detail.split("→")[0].strip()
+    for k in METRIC_KEYS:
+        if head.startswith(payload["metrics"][k]["name"]):
+            return k
+    return None
+
+
+def check_claims(details, payload):
+    """숫자 없이 쓴 주장 검사: 주 이름, 방향, 판정, 누락. 통과하면 None, 아니면 실패 이유"""
+    metrics = payload["metrics"]
+    states = {s["state"]: s for s in payload.get("late_orders_by_state", [])}
+    ranked = sorted((s for s in states.values() if s.get("late_rate_change_pp") is not None),
+                    key=lambda s: -s["late_rate_change_pp"])
+
+    for d in details:
+        k = _metric_of(d, payload)
+        head = d.split("→")[0]
+
+        # ① 주 이름: '지연 비율이 크게 오름'에 쓴 주는 지연 비율 상승폭 상위 주여야 함
+        if "→" in d and "지연 비율" in d.split("→", 1)[1] and ("오름" in d or "오른" in d):
+            named = re.findall(r"(?<![A-Za-z])[A-Z]{2}(?![A-Za-z])", d.split("→", 1)[1])   # "BA·MG·RS에서"처럼 한글이 바로 붙어도 찾음
+            unknown = [st for st in named if st not in states]
+            if unknown:
+                return f"표에 없는 주를 씀: {', '.join(unknown)} (late_orders_by_state에 있는 주만 쓸 수 있음)"
+            if named:
+                cut = ranked[len(named) - 1]["late_rate_change_pp"] - 0.05 if len(ranked) >= len(named) else -999
+                wrong = [st for st in named if (states[st]["late_rate_change_pp"] or 0) < max(cut, 0.05)]
+                if wrong:
+                    top = ", ".join(f"{s['state']}({s['late_rate_change_pp']:+.1f}%p)" for s in ranked[:len(named)])
+                    return (f"지연 비율이 크게 오른 주가 아님: {', '.join(wrong)} "
+                            f"(late_rate_change_pp 상위는 {top}. 건수가 많은 주와 구분해야 함)")
+
+        if k is None:
+            continue
+        x = metrics[k]
+        chg = x.get("change_pp") or 0
+        # ② 방향: 오름/내림이 실제 변화와 같아야 함
+        up = ("오름" in head) or ("올랐" in head)
+        down = ("내림" in head) or ("내렸" in head)
+        if chg > 0 and down and not up:
+            return f"{x['name']}은 전월 대비 올랐는데 '내림'으로 씀"
+        if chg < 0 and up and not down:
+            return f"{x['name']}은 전월 대비 내렸는데 '오름'으로 씀"
+        # ③ 판정: 주의 지표는 '→ 의미', 정상 지표는 '평소 범위 안' 또는 '정상 (…)'
+        if x["status"] == "주의" and ("→" not in d or "평소 범위 안" in d):
+            return f"{x['name']}은 '주의'인데 정상처럼 씀 ('숫자 → 의미' 형식이어야 함)"
+        if x["status"] != "주의" and ("→" in d or not ("평소 범위 안" in d or "정상 (" in d)):
+            return f"{x['name']}은 '정상'인데 의미를 붙이거나 '평소 범위 안'을 쓰지 않음"
+
+    # ④ 누락: '주의' 지표는 해석 상세에 반드시 있어야 함
+    covered = {_metric_of(d, payload) for d in details}
+    missing = [metrics[k]["name"] for k in METRIC_KEYS if metrics[k]["status"] == "주의" and k not in covered]
+    if missing:
+        return f"'주의' 지표가 해석에서 빠짐: {', '.join(missing)}"
+    return None
+
+
 def validate(result, payload):
     """(통과 여부, 실패 이유)"""
     if not isinstance(result, dict) or not isinstance(result.get("headline"), str) \
@@ -186,6 +250,10 @@ def validate(result, payload):
     loose = [n for n in re.findall(r"(\d+(?:\.\d+)?)\s*%", text) if not re.fullmatch(r"\d+\.\d\d", n)]
     if loose:
         return False, f"퍼센트는 소수 둘째 자리까지 써야 함: {loose[0]}% (예: 10.30%)"
+
+    claim = check_claims(details, payload)
+    if claim:
+        return False, claim
 
     missing = _number_without_unit(text)
     if missing:
@@ -231,7 +299,7 @@ def generate(payload):
         if ok:
             print(f"[AI 해석] 검증 통과 ({i}회차, {model})")
             return (result["headline"].strip().rstrip("."), [str(d).strip().rstrip(".") for d in result["details"]],
-                    f"AI 요약 · 수치 검증 완료 ({model})")
+                    f"AI 해석 ({model}) · 코드 자동 검증 완료")
         print(f"[AI 해석] 검증 실패 ({i}회차, {model}): {reason}")
         print(json.dumps(result, ensure_ascii=False))
         prompt = (build_prompt(payload)

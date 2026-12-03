@@ -82,19 +82,22 @@ def _kpis(r):
 def _states(r):
     st, lo, lt = r["states"], r["late_orders"], r["metrics"]["late"]
     summary = (f'<div class="tsum">전국 예상일 초과 도착 비율 <b>{lt["prev"] * 100:.1f}% → {lt["value"] * 100:.1f}%</b> · '
-               f'늦게 도착한 주문 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b></div>')
+               f'예상일 초과 도착 건수 <b>{lo["prev"]:,}건 → {lo["value"]:,}건</b></div>')
     if not len(st):
         return summary + "<p class='nostates'>배송 완료 50건 이상인 주가 없음</p>"
     rate = lambda v: "–" if pd.isna(v) else f"{v * 100:.1f}%"
+    change = lambda x: ("–" if pd.isna(x["rate"]) or pd.isna(x["rate_prev"])
+                        else f"{(x['rate'] - x['rate_prev']) * 100:+.1f}%p")
     rows = "".join(
         f"<tr><td><b>{s}</b></td><td>{x['region']}</td>"
         f"<td class='num'>{int(x['n']):,}</td>"
         f"<td class='num'>{int(x['late_n_prev']):,} → <b>{int(x['late_n']):,}</b></td>"
-        f"<td class='num'>{rate(x['rate_prev'])} → <b>{rate(x['rate'])}</b></td></tr>"
+        f"<td class='num'>{rate(x['rate_prev'])} → <b>{rate(x['rate'])}</b></td>"
+        f"<td class='num chg'>{change(x)}</td></tr>"
         for s, x in st.iterrows())
     return f"""{summary}<table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>이번 달 배송 완료</th><th class='num'>늦게 도착한 주문</th>
-<th class='num'>예상일 초과 도착 비율</th></tr></thead><tbody>{rows}</tbody></table>"""
+<thead><tr><th>주</th><th>권역</th><th class='num'>이번 달 배송 완료</th><th class='num'>예상일 초과 도착 건수</th>
+<th class='num'>예상일 초과 도착 비율</th><th class='num'>비율 변화</th></tr></thead><tbody>{rows}</tbody></table>"""
 
 
 def _month_select(r, months, link_prefix):
@@ -118,7 +121,7 @@ def build_html(r, headline, details, source, data, echarts_url, months, link_pre
         "%%KPIS%%": _kpis(r),
         "%%DETAILS%%": detail_html,
         "%%STATES%%": _states(r),
-        "%%TABLE_TITLE%%": "늦게 도착한 주문이 많은 주 상위 5개",
+        "%%TABLE_TITLE%%": "예상일 초과 도착 건수가 많은 주 상위 5개",
         "%%DATA%%": json.dumps(data, ensure_ascii=False),
     }.items():
         page = page.replace(k, v)
@@ -225,6 +228,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   .defs dd { margin:0; }
   .tsum { font-size:13.5px; margin:12px 0 4px; }
   .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
+  td.chg { font-weight:700; }
   .note { font-size:11.5px; color:var(--ink3); margin:8px 0 0; line-height:1.6; }
   .cap { font-size:12px; color:var(--ink3); margin:8px 0 0; }
   .nostates { font-size:13.5px; color:var(--ink2); margin:14px 0 0; padding:14px 16px; background:var(--tint); }
