@@ -98,6 +98,7 @@
   .defs dd { margin:0; }
   .tsum { font-size:13.5px; margin:12px 0 4px; }
   .tsum span { display:block; font-size:12px; color:var(--ink3); margin-top:2px; }
+  td.chg { font-weight:700; }
   .note { font-size:11.5px; color:var(--ink3); margin:8px 0 0; line-height:1.6; }
   .cap { font-size:12px; color:var(--ink3); margin:8px 0 0; }
   .nostates { font-size:13.5px; color:var(--ink2); margin:14px 0 0; padding:14px 16px; background:var(--tint); }
@@ -122,7 +123,7 @@
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span><select id="month" onchange="location.href=this.value" aria-label="기준월 선택"><option value="2018-04.html">2018-04</option><option value="2018-03.html" selected>2018-03</option><option value="2018-02.html">2018-02</option><option value="2018-01.html">2018-01</option><option value="2017-12.html">2017-12</option><option value="2017-11.html">2017-11</option><option value="2017-10.html">2017-10</option><option value="2017-09.html">2017-09</option><option value="2017-08.html">2017-08</option><option value="2017-07.html">2017-07</option><option value="2017-06.html">2017-06</option></select></div>
-    <div class="d">데이터 기준일 2018-03-31 · 자동 생성 2026-11-30 09:23</div>
+    <div class="d">데이터 기준일 2018-03-31 · 자동 생성 2026-12-03 05:54</div>
   </div>
 </div></div>
 
@@ -185,9 +186,9 @@
 
 <section class="sec">
   <div class="sec-head"><div class="ptag"><span>주별 현황</span></div><div class="line"></div></div>
-  <div class="block"><h3>늦게 도착한 주문이 많은 주 상위 5개</h3><div class="tsum">전국 예상일 초과 도착 비율 <b>5.5% → 13.2%</b> · 늦게 도착한 주문 <b>323건 → 898건</b></div><table>
-<thead><tr><th>주</th><th>권역</th><th class='num'>이번 달 배송 완료</th><th class='num'>늦게 도착한 주문</th>
-<th class='num'>예상일 초과 도착 비율</th></tr></thead><tbody><tr><td><b>SP</b></td><td>남동부</td><td class='num'>2,992</td><td class='num'>98 → <b>246</b></td><td class='num'>3.9% → <b>8.2%</b></td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>745</td><td class='num'>91 → <b>224</b></td><td class='num'>12.4% → <b>30.1%</b></td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>764</td><td class='num'>20 → <b>84</b></td><td class='num'>2.8% → <b>11.0%</b></td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>291</td><td class='num'>21 → <b>68</b></td><td class='num'>8.4% → <b>23.4%</b></td></tr><tr><td><b>RS</b></td><td>남부</td><td class='num'>402</td><td class='num'>24 → <b>45</b></td><td class='num'>8.3% → <b>11.2%</b></td></tr></tbody></table>
+  <div class="block"><h3>예상일 초과 도착 건수가 많은 주 상위 5개</h3><div class="tsum">전국 예상일 초과 도착 비율 <b>5.5% → 13.2%</b> · 예상일 초과 도착 건수 <b>323건 → 898건</b></div><table>
+<thead><tr><th>주</th><th>권역</th><th class='num'>이번 달 배송 완료</th><th class='num'>예상일 초과 도착 건수</th>
+<th class='num'>예상일 초과 도착 비율</th><th class='num'>비율 변화</th></tr></thead><tbody><tr><td><b>SP</b></td><td>남동부</td><td class='num'>2,992</td><td class='num'>98 → <b>246</b></td><td class='num'>3.9% → <b>8.2%</b></td><td class='num chg'>+4.3%p</td></tr><tr><td><b>RJ</b></td><td>남동부</td><td class='num'>745</td><td class='num'>91 → <b>224</b></td><td class='num'>12.4% → <b>30.1%</b></td><td class='num chg'>+17.7%p</td></tr><tr><td><b>MG</b></td><td>남동부</td><td class='num'>764</td><td class='num'>20 → <b>84</b></td><td class='num'>2.8% → <b>11.0%</b></td><td class='num chg'>+8.2%p</td></tr><tr><td><b>SC</b></td><td>남부</td><td class='num'>291</td><td class='num'>21 → <b>68</b></td><td class='num'>8.4% → <b>23.4%</b></td><td class='num chg'>+15.0%p</td></tr><tr><td><b>RS</b></td><td>남부</td><td class='num'>402</td><td class='num'>24 → <b>45</b></td><td class='num'>8.3% → <b>11.2%</b></td><td class='num chg'>+2.9%p</td></tr></tbody></table>
     <p class="note">기준: 배송 완료월 · 전월 → 이번 달 · 배송 완료 50건 이상인 주만 표시</p></div>
 </section>
 

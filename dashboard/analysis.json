@@ -49,7 +49,7 @@
     }
   },
   "late_orders": {
-    "name": "늦게 도착한 주문 수",
+    "name": "예상일 초과 도착 건수",
     "prev": 898,
     "value": 1340,
     "change": 442,
@@ -64,7 +64,8 @@
       "late_orders_prev": 224,
       "late_orders": 344,
       "late_rate_prev_pct": 30.1,
-      "late_rate_pct": 32.4
+      "late_rate_pct": 32.4,
+      "late_rate_change_pp": 2.3
     },
     {
       "state": "SP",
@@ -73,7 +74,8 @@
       "late_orders_prev": 246,
       "late_orders": 232,
       "late_rate_prev_pct": 8.2,
-      "late_rate_pct": 7.0
+      "late_rate_pct": 7.0,
+      "late_rate_change_pp": -1.2
     },
     {
       "state": "MG",
@@ -82,7 +84,8 @@
       "late_orders_prev": 84,
       "late_orders": 167,
       "late_rate_prev_pct": 11.0,
-      "late_rate_pct": 17.4
+      "late_rate_pct": 17.4,
+      "late_rate_change_pp": 6.4
     },
     {
       "state": "RS",
@@ -91,7 +94,8 @@
       "late_orders_prev": 45,
       "late_orders": 84,
       "late_rate_prev_pct": 11.2,
-      "late_rate_pct": 17.6
+      "late_rate_pct": 17.6,
+      "late_rate_change_pp": 6.4
     },
     {
       "state": "BA",
@@ -100,7 +104,8 @@
       "late_orders_prev": 31,
       "late_orders": 80,
       "late_rate_prev_pct": 14.2,
-      "late_rate_pct": 34.8
+      "late_rate_pct": 34.8,
+      "late_rate_change_pp": 20.6
     }
   ],
   "orders": {
@@ -122,10 +127,10 @@
   "comment": {
     "headline": "주의: 예상일 초과 도착 비율과 1~2점 리뷰 비율이 평소 범위를 벗어남",
     "details": [
-      "예상일 초과 도착 비율 17.07%로 전월 대비 3.91%p 오름 → RJ, MG, BA에서 지연 비율이 크게 오름",
+      "예상일 초과 도착 비율 17.07%로 전월 대비 3.91%p 오름 → BA, MG, RS에서 지연 비율이 크게 오름",
       "1~2점 리뷰 비율 20.48%로 전월 대비 2.53%p 오름 → 배송 지연 증가와 함께 나타남",
       "첫 구매 고객 재구매율(3월 배송 고객) 0.42%로 전월 대비 0.03%p 올랐지만 평소 범위 안"
     ],
-    "source": "AI 요약 · 수치 검증 완료 (gemini-3.1-flash-lite)"
+    "source": "AI 해석 (gemini-3.1-flash-lite) · 코드 자동 검증 완료"
   }
 }
