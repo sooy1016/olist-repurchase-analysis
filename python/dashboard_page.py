@@ -6,6 +6,7 @@ Olist 재구매 모니터링 대시보드 · 화면 구성 (HTML)
 """
 import json
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 
@@ -109,7 +110,7 @@ def _month_select(r, months, link_prefix):
 
 # ------------------------------------------------------------------ 페이지
 def build_html(r, headline, details, source, data, echarts_url, months, link_prefix=""):
-    built = datetime.now().strftime("%Y-%m-%d %H:%M")
+    built = datetime.now(ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%d %H:%M") + " (KST)"   # 실행 서버는 UTC라 한국 시간으로 표시
     detail_html = "".join(f"<li>{d}</li>" for d in details)
     page = TEMPLATE
     for k, v in {
