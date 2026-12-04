@@ -5,7 +5,7 @@ Olist 재구매 모니터링 대시보드 생성
 HTML 대시보드(ECharts)로 만든다.
 
   핵심 지표 : 첫 구매 고객 재구매율 (배송 후 30일 이내)
-              예상일 초과 도착 비율, 1~2점 리뷰 비율   (배송 경험)
+              예상일 초과 도착 비율, 1~2점 리뷰 비율   (배송·리뷰)
               주문 수, 거래액                          (참고)
 
 입력 : outputs/orders_mart.csv     (주문 1건 = 1행, sql/06_dashboard/40_dashboard_exports.sql ①)
@@ -113,7 +113,7 @@ BANDS = ["15일+ 일찍", "8~14일 일찍", "1~7일 일찍", "당일",
 
 # ================================================================== 월별 지표
 def experience_by_month(oo):
-    """배송 완료월별 배송 경험: 예상일 초과 도착 비율, 1~2점 리뷰 비율"""
+    """배송 완료월별 배송·리뷰 지표: 예상일 초과 도착 비율, 1~2점 리뷰 비율"""
     d = oo[oo["deliv"]]
     late = d.groupby("deliv_month").agg(late=("late", "mean"), late_n=("late", "size"))
     rv = d[d["review_score"].notna()]

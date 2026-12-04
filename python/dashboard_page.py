@@ -249,7 +249,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   <div>
     <div class="eyebrow">OLIST · MONTHLY MONITORING</div>
     <h1>첫 구매 고객 재구매 모니터링</h1>
-    <div class="sub">재구매율과 배송 경험 지표를 매월 자동으로 계산하고 평소 범위와 비교</div>
+    <div class="sub">재구매율과 배송·리뷰 지표를 매월 자동으로 계산하고 평소 범위와 비교</div>
   </div>
   <div class="asof">
     <div class="m"><span>기준월</span>%%MONTH%%</div>
@@ -293,7 +293,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div class="ptag"><span>배송 경험</span></div><div class="line"></div></div>
+  <div class="sec-head"><div class="ptag"><span>배송·리뷰</span></div><div class="line"></div></div>
   <div class="grid2">
     <div class="block"><h3>예상일 초과 도착 비율</h3><div id="c-late" class="chart"></div></div>
     <div class="block"><h3>1~2점 리뷰 비율</h3><div id="c-low" class="chart"></div></div>
