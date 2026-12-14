@@ -1,135 +1,135 @@
 {
-  "month": "2018-05",
+  "month": "2018-06",
   "metrics": {
     "repurchase": {
       "name": "첫 구매 고객 재구매율",
-      "value_pct": 0.59,
-      "prev_pct": 0.41,
-      "change_pp": 0.18,
+      "value_pct": 0.67,
+      "prev_pct": 0.59,
+      "change_pp": 0.08,
       "normal_range_pct": [
         0.06,
-        1.02
+        0.99
       ],
       "status": "정상",
       "position": "범위 안"
     },
     "late": {
       "name": "예상일 초과 도착 비율",
-      "value_pct": 5.92,
-      "prev_pct": 17.07,
-      "change_pp": -11.15,
+      "value_pct": 6.97,
+      "prev_pct": 5.92,
+      "change_pp": 1.05,
       "normal_range_pct": [
-        0.0,
-        19.32
+        1.1,
+        18.85
       ],
       "status": "정상",
       "position": "범위 안"
     },
     "low_review": {
       "name": "1~2점 리뷰 비율",
-      "value_pct": 11.88,
-      "prev_pct": 20.48,
-      "change_pp": -8.59,
+      "value_pct": 12.2,
+      "prev_pct": 11.88,
+      "change_pp": 0.32,
       "normal_range_pct": [
-        8.63,
-        22.32
+        9.23,
+        22.01
       ],
       "status": "정상",
       "position": "범위 안"
     }
   },
   "repurchase_detail": {
-    "cohort": "2018-04",
-    "customers": 7594,
+    "cohort": "2018-05",
+    "customers": 6871,
     "southeast": {
       "name": "남동부 첫 구매 고객 재구매율",
-      "value_pct": 0.63,
-      "prev_pct": 0.49,
-      "change_pp": 0.13
+      "value_pct": 0.78,
+      "prev_pct": 0.63,
+      "change_pp": 0.15
     }
   },
   "late_orders": {
     "name": "예상일 초과 도착 건수",
-    "prev": 1340,
-    "value": 421,
-    "change": -919,
-    "deliveries_prev": 7850,
-    "deliveries": 7111
+    "prev": 421,
+    "value": 476,
+    "change": 55,
+    "deliveries_prev": 7111,
+    "deliveries": 6829
   },
   "late_orders_by_state": [
     {
-      "state": "RJ",
-      "region": "남동부",
-      "deliveries": 991,
-      "late_orders_prev": 344,
-      "late_orders": 112,
-      "late_rate_prev_pct": 32.4,
-      "late_rate_pct": 11.3,
-      "late_rate_change_pp": -21.1
-    },
-    {
       "state": "SP",
       "region": "남동부",
-      "deliveries": 3004,
-      "late_orders_prev": 232,
-      "late_orders": 67,
-      "late_rate_prev_pct": 7.0,
-      "late_rate_pct": 2.2,
-      "late_rate_change_pp": -4.8
+      "deliveries": 3076,
+      "late_orders_prev": 67,
+      "late_orders": 123,
+      "late_rate_prev_pct": 2.2,
+      "late_rate_pct": 4.0,
+      "late_rate_change_pp": 1.8
+    },
+    {
+      "state": "MG",
+      "region": "남동부",
+      "deliveries": 827,
+      "late_orders_prev": 17,
+      "late_orders": 71,
+      "late_rate_prev_pct": 2.2,
+      "late_rate_pct": 8.6,
+      "late_rate_change_pp": 6.3
+    },
+    {
+      "state": "RJ",
+      "region": "남동부",
+      "deliveries": 813,
+      "late_orders_prev": 112,
+      "late_orders": 59,
+      "late_rate_prev_pct": 11.3,
+      "late_rate_pct": 7.3,
+      "late_rate_change_pp": -4.0
     },
     {
       "state": "BA",
       "region": "북동부",
-      "deliveries": 252,
-      "late_orders_prev": 80,
-      "late_orders": 39,
-      "late_rate_prev_pct": 34.8,
-      "late_rate_pct": 15.5,
-      "late_rate_change_pp": -19.3
+      "deliveries": 229,
+      "late_orders_prev": 39,
+      "late_orders": 52,
+      "late_rate_prev_pct": 15.5,
+      "late_rate_pct": 22.7,
+      "late_rate_change_pp": 7.2
     },
     {
-      "state": "CE",
-      "region": "북동부",
-      "deliveries": 115,
-      "late_orders_prev": 56,
-      "late_orders": 30,
-      "late_rate_prev_pct": 50.0,
-      "late_rate_pct": 26.1,
-      "late_rate_change_pp": -23.9
-    },
-    {
-      "state": "ES",
-      "region": "남동부",
-      "deliveries": 170,
-      "late_orders_prev": 55,
-      "late_orders": 27,
-      "late_rate_prev_pct": 36.4,
-      "late_rate_pct": 15.9,
-      "late_rate_change_pp": -20.5
+      "state": "PR",
+      "region": "남부",
+      "deliveries": 350,
+      "late_orders_prev": 9,
+      "late_orders": 24,
+      "late_rate_prev_pct": 2.9,
+      "late_rate_pct": 6.9,
+      "late_rate_change_pp": 4.0
     }
   ],
   "orders": {
     "name": "주문 수",
     "unit": "건",
-    "value": 6873,
-    "prev": 6939,
-    "change": -66,
-    "change_pct": -1.0
+    "value": 6164,
+    "prev": 6873,
+    "change": -709,
+    "change_pct": -10.3
   },
   "sales": {
     "name": "거래액",
     "unit": "만 헤알",
-    "value": 99.3,
-    "prev": 99.4,
-    "change": -0.1,
-    "change_pct": -0.1
+    "value": 86.3,
+    "prev": 99.3,
+    "change": -13.0,
+    "change_pct": -13.1
   },
   "comment": {
     "headline": "주요 지표 모두 평소 범위 안에서 정상 유지됨",
     "details": [
-      "첫 구매 고객 재구매율(4월 배송 고객) 0.59%로 전월 대비 0.18%p 올랐지만 평소 범위 안",
-      "예상일 초과 도착 비율 5.92%로 전월 대비 11.15%p 내렸지만 평소 범위 안",
-      "1~2점 리뷰 비율 11.88%로 전월 대비 8.59%p 내렸지만 평소 범위 안"
+      "첫 구매 고객 재구매율(5월 배송 고객) 0.67%로 전월 대비 0.08%p 올랐지만 평소 범위 안",
+      "예상일 초과 도착 비율 6.97%로 전월 대비 1.05%p 올랐지만 평소 범위 안",
+      "1~2점 리뷰 비율 12.20%로 전월 대비 0.32%p 올랐지만 평소 범위 안"
     ],
     "source": "AI 해석 (gemini-3.5-flash) · 코드 자동 검증 완료"
   }
