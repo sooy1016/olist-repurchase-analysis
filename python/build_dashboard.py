@@ -8,7 +8,7 @@ HTML 대시보드(ECharts)로 만든다.
               예상일 초과 도착 비율, 1~2점 리뷰 비율   (배송·리뷰)
               주문 수, 거래액                          (참고)
 
-입력 : outputs/orders_mart.csv     (주문 1건 = 1행, sql/06_dashboard/40_dashboard_exports.sql ①)
+입력 : outputs/orders_mart.csv     (주문 1건 = 1행, sql/07_dashboard/40_dashboard_exports.sql ①)
        outputs/first_purchase.csv  (첫 구매 고객 1명 = 1행, 같은 파일 ②)
 출력 : dashboard/index.html        (현재 기준월 화면, GitHub Pages로 게시 · 화면 구성은 dashboard_page.py)
        dashboard/months/YYYY-MM.html (지난 기준월 화면, 상단 기준월 선택으로 이동)

@@ -1,6 +1,6 @@
 # =====================================================================
-# 그래프 (g01~g13)
-#   입력: chart_data/ 의 CSV (SQL 결과, 10번은 python/ab_simulation.py 결과)
+# 그래프 (g01~g13, g16~g17)  ※ g14·g15는 대시보드·Slack 캡처
+#   입력: chart_data/ 의 CSV (SQL 결과, 10·14번은 python/ab_simulation.py, breakeven.py 결과)
 #   11~13번은 포트폴리오 슬라이드용 데이터
 #   출력: images/ 의 PNG
 # =====================================================================
@@ -252,4 +252,39 @@ if os.path.exists(os.path.join(DATA, '10_power_curve.csv')):
     head(ax, '쿠폰 효과 크기별 검정력 (1,000번 시뮬레이션)', '배송 후 30일 재구매율, 단측 5% · 시드 42')
     save(fig, 'g13_power_curve.png')
 
+# ---- 그래프 16: 할인액별 손익분기 쿠폰 효과 (python/breakeven.py 실행 후) ----
+if os.path.exists(os.path.join(DATA, '14_breakeven.csv')):
+    be = read('14_breakeven.csv')
+    fig, ax = plt.subplots(figsize=(9, 5), dpi=150)
+    for col, lab, cl in [('fee10', '수수료 10%', '#9cc1ee'), ('fee15', '수수료 15%', BLUE), ('fee20', '수수료 20%', '#1c5cab')]:
+        ax.plot(be.discount, be[col], color=cl, lw=2.2 if col == 'fee15' else 1.6, label=lab)
+    ax.axhline(33, color=ORANGE, lw=1.2, ls='--')
+    ax.text(0.6, 34.5, '설계한 최소 효과 33%', color=ORANGE, fontsize=9)
+    for x_, lab in [(7.2, '7.2'), (10.8, '10.8'), (14.4, '14.4')]:
+        ax.plot([x_], [33], 'o', color=K, ms=4)
+        ax.text(x_, 29, lab, ha='center', fontsize=9)
+    ax.set_xlim(0, 25)
+    ax.set_ylim(0, 100)
+    ax.set_xlabel('쿠폰 할인액 (헤알)')
+    ax.set_ylabel('손익분기에 필요한 쿠폰 효과 (%)')
+    ax.legend(frameon=False, loc='upper left')
+    clean(ax)
+    head(ax, '할인액별 손익분기 쿠폰 효과', '추가 재구매 1건 기준 · 100헤알 이상 쿠폰 · 남동부 30일 재구매 344건')
+    save(fig, 'g16_breakeven.png')
+# ---- 그래프 17: 2018년 월별 거래액 성장률 (YoY) ---------------------------
+y = read('15_yoy_growth.csv')
+fig, ax = plt.subplots(figsize=(9, 4.8), dpi=150)
+ax.plot(y.mon, y.yoy_pct, color='#9cc1ee', lw=2.2, marker='o', ms=6, mec='white', mew=1.2, zorder=2)
+for i in (0, len(y) - 1):   # 처음과 끝만 강조
+    ax.plot(y.mon[i], y.yoy_pct[i], 'o', color=BLUE, ms=10, mec='white', mew=1.5, zorder=3)
+    ax.text(y.mon[i] + 0.15, y.yoy_pct[i] + 25, f'+{y.yoy_pct[i]:.0f}%', color=BLUE, fontsize=12, fontweight='bold')
+ax.set_xticks(y.mon)
+ax.set_xticklabels([f'{m_}월' for m_ in y.mon])
+ax.set_xlim(0.6, 8.9)
+ax.set_ylim(0, 800)
+ax.set_xlabel('월')
+ax.set_ylabel('성장률 (%)')
+clean(ax)
+head(ax, '2018년 월별 거래액 성장률(YoY)', '전년 같은 달 대비 · ' + SUB)
+save(fig, 'g17_yoy_growth.png')
 print('images/ 폴더에 저장')

@@ -36,6 +36,8 @@ r['review_grp'] = np.where(r.first_review <= 2, '1~2점', np.where(r.first_revie
 r2 = r[r.review_grp != '3점']
 print('리뷰 1~2점 vs 4~5점       p =', round(chi2_p('review_grp', 'rep180', r2), 3))        # 0.031
 
+# 지연 고객 vs 제때 고객 재구매 (쿠폰 전략 3 근거)는 위 '지연 여부 × 재구매'와 같은 검정
+
 # ---- 재구매 시점·금액·배송비 ----------------------------------------------------
 # 재구매 시점(경과일)이 권역마다 다른가: 재구매 고객 1,102명, 크루스칼-월리스 검정
 rep = k[k.rep180 == 1]
@@ -54,3 +56,11 @@ print(pd.DataFrame({'coef': m.params, 'p': m.pvalues}).round(4))
 #   배송 기간 계수는 음수(길수록 재구매↓), 배송비 계수는 양수(배송비가 높아도 재구매가 낮아지지 않음)
 #   → "재구매율을 낮추는 요인은 배송비가 아니라 배송 기간"
 #   ※ 변수 형태(로그 여부 등)를 바꾸면 배송비의 p값은 0.002~0.07로 달라지지만, 배송 기간은 계속 유의
+
+# ---- 쿠폰 전략 3 근거 ----------------------------------------------
+# 예상일 안에 온 고객: 배송 기간이 길어도 재구매가 낮은가 (배송비 비중·권역 통제)
+on = k[k.is_late == 0].copy()
+on['freight_share'] = on.first_freight / (on.first_gmv + on.first_freight)
+m = smf.logit('rep180 ~ freight_share + C(region) + transit_days', on).fit(disp=0)
+print('제때 도착 고객의 배송 기간 p =', round(m.pvalues['transit_days'], 2))               # 0.15
+#   → 유의하지 않음: 제때 온 고객은 배송이 오래 걸려도 재구매가 크게 낮지 않음

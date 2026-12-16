@@ -1,5 +1,5 @@
 -- =====================================================================
--- 23. 재구매 패턴   → docs/04_repurchase.md
+-- 23. 재구매 패턴 + 쿠폰 전략 근거   → docs/04_repurchase.md
 --   13_repurchase.sql ⑤ 에서 만든 cohort180 / first_orders 테이블 사용 (먼저 실행)
 --   대상: 첫 주문 2017.01~2018.02 첫 구매 고객 55,209명
 --   재구매: 첫 주문 후 180일 안에 다른 날 다시 주문 (rep180 = 1)
@@ -95,13 +95,14 @@ ORDER BY first_value_band;
 
 
 -- ---------------------------------------------------------------------
--- ⑤ 중앙값: 첫 주문·두 번째 주문 금액
+-- ⑤ 중앙값: 첫 주문·두 번째 주문 금액, 재구매까지 일수
 --   인원이 짝수면 가운데 두 값의 평균
 -- ---------------------------------------------------------------------
 WITH r AS (
-  SELECT region, first_gmv, second_gmv,
+  SELECT region, first_gmv, second_gmv, gap_days,
          ROW_NUMBER() OVER (PARTITION BY region ORDER BY first_gmv)  AS r1,
          ROW_NUMBER() OVER (PARTITION BY region ORDER BY second_gmv) AS r2,
+         ROW_NUMBER() OVER (PARTITION BY region ORDER BY gap_days)   AS r3,
          COUNT(*)     OVER (PARTITION BY region)                     AS n
   FROM cohort180
   WHERE rep180 = 1
@@ -109,11 +110,14 @@ WITH r AS (
 SELECT region,
        MAX(n)                                                                            AS n_rep,
        ROUND(AVG(CASE WHEN r1 IN (FLOOR((n + 1) / 2), CEIL((n + 1) / 2)) THEN first_gmv  END), 1) AS median_first_gmv,
-       ROUND(AVG(CASE WHEN r2 IN (FLOOR((n + 1) / 2), CEIL((n + 1) / 2)) THEN second_gmv END), 1) AS median_second_gmv
+       ROUND(AVG(CASE WHEN r2 IN (FLOOR((n + 1) / 2), CEIL((n + 1) / 2)) THEN second_gmv END), 1) AS median_second_gmv,
+       ROUND(AVG(gap_days), 1)                                                           AS avg_gap_days,
+       ROUND(AVG(CASE WHEN r3 IN (FLOOR((n + 1) / 2), CEIL((n + 1) / 2)) THEN gap_days   END), 1) AS median_gap_days
 FROM r
 GROUP BY region
 ORDER BY region;
--- [결과] 남동부 805 / 82.9 / 89.0
+-- [결과] 남동부 805 / 82.9 / 89.0 / 68.7일 / 59일
+--        북부 18명은 짝수라 9번째(54일)와 10번째(85일)의 평균인 69.5일
 
 -- 전체 재구매 고객 중앙값 (1,102명)
 WITH r AS (
@@ -129,3 +133,27 @@ SELECT MAX(n) AS n_rep,
        ROUND(AVG(CASE WHEN r2 IN (FLOOR((n + 1) / 2), CEIL((n + 1) / 2)) THEN second_gmv END), 1) AS median_second_gmv
 FROM r;
 -- [결과] 1,102명 / 85.9 / 88.0
+
+
+-- ---------------------------------------------------------------------
+-- ⑥ 전략 2 기준값: 30일 안에 재구매하지 않은 남동부 고객의 31~180일 재구매율
+-- ---------------------------------------------------------------------
+SELECT COUNT(*)                                                  AS n_no_rep_30d,
+       SUM(rep180 = 1 AND gap_days >= 31)                        AS n_rep_31_180,
+       ROUND(100 * AVG(rep180 = 1 AND gap_days >= 31), 2)        AS rep_rate_31_180
+FROM cohort180
+WHERE region = '1) 남동부'
+  AND NOT (rep180 = 1 AND gap_days <= 30);
+-- [결과] 36,944명 / 538명 / 1.46%
+
+
+-- ---------------------------------------------------------------------
+-- ⑦ 전략 3 근거: 권역별 첫 주문 지연 고객 비율
+-- ---------------------------------------------------------------------
+SELECT region,
+       COUNT(*)                                                   AS n_customers,
+       ROUND(100 * AVG(DATE(delivered) > DATE(estimated)), 1)     AS late_customer_pct
+FROM first_orders
+GROUP BY region
+ORDER BY region;
+-- [결과] 남동부 6.0% / 남부 6.3% / 중서부 5.9% / 북동부 11.9% / 북부 6.2%
